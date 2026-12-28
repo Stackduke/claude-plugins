@@ -1,0 +1,15 @@
+{
+  "name": "stackduke",
+  "description": "Stackduke's plugins for Claude Code.",
+  "owner": {
+    "name": "Stackduke"
+  },
+  "plugins": [
+    {
+      "name": "stackduke",
+      "source": "./plugins/stackduke",
+      "description": "Records the tool calls Claude Code makes in your Stackduke workspace, and lists the tools it has. Masks common kinds of secrets on your computer before it sends anything.",
+      "category": "security"
+    }
+  ]
+}

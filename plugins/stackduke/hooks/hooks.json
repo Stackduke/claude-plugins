@@ -1,0 +1,92 @@
+{
+  "description": "Stackduke: record each tool call before it runs and how it ended, and each command inside a skill before it runs. tools.js: tell Stackduke which tools the session has.",
+  "modules": [
+    "./tools.js"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/dist/stackduke-hook.mjs",
+              "claude-code",
+              "--plugin"
+            ],
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PreSkillShellCommand": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/dist/stackduke-hook.mjs",
+              "claude-code",
+              "--plugin"
+            ],
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/dist/stackduke-hook.mjs",
+              "claude-code",
+              "--plugin"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/dist/stackduke-hook.mjs",
+              "claude-code",
+              "--plugin"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/dist/stackduke-hook.mjs",
+              "claude-code",
+              "--plugin"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

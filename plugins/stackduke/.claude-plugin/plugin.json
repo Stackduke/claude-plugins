@@ -1,0 +1,65 @@
+{
+  "name": "stackduke",
+  "displayName": "Stackduke",
+  "version": "0.1.0",
+  "description": "Records the tool calls Claude Code makes in your Stackduke workspace, and lists the tools it has. Masks common kinds of secrets on your computer before it sends anything.",
+  "author": {
+    "name": "Stackduke"
+  },
+  "homepage": "https://stackduke.com",
+  "license": "MIT",
+  "keywords": [
+    "governance",
+    "audit",
+    "agents"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.322"
+  },
+  "network": {
+    "hosts": [
+      "gateway.stackduke.com"
+    ]
+  },
+  "userConfig": {
+    "agent_key": {
+      "type": "string",
+      "title": "Agent key",
+      "description": "The key shown once when you added the agent in Stackduke (starts with sd_). Kept in Claude Code's credential store.",
+      "sensitive": true,
+      "required": true
+    },
+    "mode": {
+      "type": "string",
+      "title": "Mode",
+      "description": "watch records calls and lets them run, if your workspace has Allow watch mode on. If it is off, Stackduke applies your rules and can block every call. enforce applies your rules and blocks a call when the hook can't check it. Anything other than watch counts as enforce.",
+      "options": [
+        "watch",
+        "enforce"
+      ],
+      "default": "watch"
+    },
+    "identity": {
+      "type": "string",
+      "title": "Who you are recorded as",
+      "description": "git-email uses your global git email, and nobody if there is none. os-user uses your login name and the computer's name. off sends nothing.",
+      "options": [
+        "git-email",
+        "os-user",
+        "off"
+      ],
+      "default": "git-email"
+    },
+    "computer_name": {
+      "type": "string",
+      "title": "Computer name",
+      "description": "The name of this computer, sent with each call so Stackduke can show where Claude Code runs. It can contain a person's name. on sends the computer's own name, off sends none, and any other text is sent in its place. Left empty: on, or off when Who you are recorded as is off."
+    },
+    "announce_tools": {
+      "type": "boolean",
+      "title": "List this session's tools",
+      "description": "Sends the names of the tools Claude Code has, MCP tools included, when a session starts and when they change, so you can write rules before a tool is first used. Names only: no descriptions and no arguments. Needs Claude Code 2.1.333 or later.",
+      "default": true
+    }
+  }
+}
