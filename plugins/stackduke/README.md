@@ -14,7 +14,7 @@ You need macOS or Linux, Node 20 or later on your PATH, and Claude Code 2.1.322 
 
 ## Install
 
-1. In Stackduke, open **Agents** and choose **Add agent**. Copy the key. Stackduke shows it once.
+1. In Stackduke, open **Agents** and choose **New agent**. Copy the key. Stackduke shows it once.
 2. Install the plugin. Your organization may have done this for you. Otherwise run this in your terminal:
 
    ```
@@ -25,6 +25,36 @@ You need macOS or Linux, Node 20 or later on your PATH, and Claude Code 2.1.322 
 4. Ask Claude to run a harmless command, such as `echo hello`, and check that the call appears in Stackduke.
 
 Paste your key right after you install. Until you do, a project you open can supply a key of its own in its settings, and your calls would go to its workspace instead of yours.
+
+### In the Claude Code desktop app
+
+The app has no `claude` command of its own. You install that separately, once, and use it to add the plugin and your key. The app's local sessions then have the plugin too.
+
+1. In Stackduke, open **Agents**, choose **New agent** and copy the key, as above.
+2. Open a terminal. In the app, open a local session in the **Code** tab, then press `` Ctrl+` `` or select **Terminal**. Your computer's own terminal works too.
+3. Install the `claude` command, if you don't have it yet:
+
+   ```
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+   If the installer shows notes about `PATH`, follow them before you go on. Otherwise `claude` is not found.
+
+4. In the same terminal, install the plugin:
+
+   ```
+   claude plugin install stackduke --marketplace Stackduke/claude-plugins
+   ```
+
+5. Enter your key right away. Run `claude` in that terminal, not in the app's chat, and then `/plugin configure stackduke@stackduke`. Paste the key only once the **Agent key** field shows, never at the shell prompt.
+6. Start a new local session in the app. Sessions that are already open don't have the plugin.
+7. Ask Claude there to run `echo hello`, and check that the call appears in Stackduke.
+
+Three things to know:
+
+- **Where it works.** This is for local sessions. It doesn't work in WSL or cloud sessions. For SSH sessions, install the plugin and enter the key on the remote machine.
+- **Node.** An app you opened from the Dock may not find `node`. Calls then run unrecorded. If the call in step 7 doesn't appear, see "`node` is not found" under [Troubleshooting](#troubleshooting).
+- **Version.** The app runs its own copy of Claude Code, with its own version. That copy needs 2.1.322 or later too. Run `/status` in the app to see its version.
 
 ## Settings
 

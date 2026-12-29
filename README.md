@@ -13,6 +13,8 @@ You need a Stackduke workspace, macOS or Linux, Node 20 or later, and Claude Cod
 /plugin install stackduke@stackduke
 ```
 
+If you only use the Claude Code desktop app, follow [its own steps](plugins/stackduke/README.md#in-the-claude-code-desktop-app) instead.
+
 **Read [the plugin's README](plugins/stackduke/README.md) before you install it.** It says what is recorded, what is not, and which workspace setting to turn on first. Without that setting, Stackduke can block every call Claude Code makes. If you use a work computer, get your employer's approval first.
 
 ## License
