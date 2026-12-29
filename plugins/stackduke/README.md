@@ -38,9 +38,9 @@ The app has no `claude` command of its own. You install that separately, once, a
    curl -fsSL https://claude.ai/install.sh | bash
    ```
 
-   If the installer shows notes about `PATH`, follow them before you go on. Otherwise `claude` is not found.
+   If the installer shows notes about `PATH`, follow them first. Then open a new terminal tab. Otherwise `claude` may not be found.
 
-4. In the same terminal, install the plugin:
+4. In that terminal, install the plugin:
 
    ```
    claude plugin install stackduke --marketplace Stackduke/claude-plugins
@@ -58,7 +58,7 @@ Three things to know:
 
 ## Settings
 
-Change these at any time with `/plugin configure stackduke@stackduke`, then restart Claude Code.
+Change these at any time with `/plugin configure stackduke@stackduke`, then restart Claude Code. If you use the desktop app, start a new session there too.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
