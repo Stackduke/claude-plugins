@@ -6,11 +6,10 @@
 
 ## Install
 
-You need a Stackduke workspace, macOS or Linux, Node 20 or later, and Claude Code 2.1.322 or later. In Claude Code, run:
+You need a Stackduke workspace, macOS or Linux, Node 20 or later, and Claude Code 2.1.322 or later. In your terminal, run:
 
 ```
-/plugin marketplace add Stackduke/claude-plugins
-/plugin install stackduke@stackduke
+claude plugin install stackduke --marketplace Stackduke/claude-plugins
 ```
 
 If you only use the Claude Code desktop app, follow [its own steps](plugins/stackduke/README.md#in-the-claude-code-desktop-app) instead.
