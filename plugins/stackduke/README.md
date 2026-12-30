@@ -22,7 +22,8 @@ You need macOS or Linux, Node 20 or later on your PATH, and Claude Code 2.1.322 
    ```
 
 3. Start a new Claude Code session, run `/plugin configure stackduke@stackduke`, and paste the key into **Agent key**.
-4. Ask Claude to run a harmless command, such as `echo hello`, and check that the call appears in Stackduke.
+4. Type `/exit` and start Claude Code again. The session you entered the key in records your calls, but may not send [the list of tools](#the-list-of-tools).
+5. Ask Claude to run a harmless command, such as `echo hello`, and check that the call appears in Stackduke. The agent's **Tools** page then lists Claude Code's tools too.
 
 Paste your key right after you install. Until you do, a project you open can supply a key of its own in its settings, and your calls would go to its workspace instead of yours.
 
