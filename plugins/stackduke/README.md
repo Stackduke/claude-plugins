@@ -8,54 +8,52 @@ This plugin records the tool calls Claude Code makes in your [Stackduke](https:/
 - **Turn on "Allow watch mode" in Stackduke.** Open **Settings**, then **Security defaults** for your workspace. This setting is off by default. While it is off, Stackduke applies your rules even to a plugin in watch mode. A workspace with no rule that allows a call blocks that call, so Claude Code may not be able to use any tool.
 - **Consider a separate workspace.** The setting, your rules and the kill switch cover the whole workspace. With a workspace of their own, your Claude Code sessions don't affect your other agents.
 
-You need macOS or Linux, Node 20 or later on your PATH, and Claude Code 2.1.322 or later. We haven't checked the plugin on Windows. Two parts need a newer Claude Code: checking the commands inside skills needs 2.1.332, and listing a session's tools needs 2.1.333.
+You need macOS, Linux or Windows, Node 20 or later on your PATH, Git, and Claude Code 2.1.322 or later. Two parts need a newer Claude Code: checking the commands inside skills needs 2.1.332, and listing a session's tools needs 2.1.333.
+
+**On Windows**, the plugin covers both of Claude Code's shells: its PowerShell tool and Git Bash. We ran the installation and the plugin's tests on Windows machines in the cloud, except the tests of parts that Windows doesn't have, such as stop signals. We also ran a session in the Claude Code desktop app on a Windows PC, with version 0.1.0, and its Git Bash call appeared in Stackduke. We haven't yet tried the PowerShell tool in the app. `node` has to be on your PATH: check it with `node --version` in a new terminal window. A few more things are masked in PowerShell commands: see [PowerShell](#powershell).
 
 **Check your version with `claude --version` before you rely on enforce mode.** We don't test the plugin on older versions, and they don't warn you. A version before 2.1.271 can't load the plugin at all. When a plugin isn't loaded, Claude Code runs every call as usual, in enforce mode too, and nothing appears in Stackduke. Its error is only in `/plugin`, on the **Errors** tab. If your version is older, run `claude update`.
 
 ## Install
 
 1. In Stackduke, open **Agents** and choose **New agent**. Copy the key. Stackduke shows it once.
-2. Install the plugin. Your organization may have done this for you. Otherwise run this in your terminal:
+2. In your terminal, run this line. It is the same on macOS, Windows and Linux:
+
+   ```
+   npx @stackduke/connect
+   ```
+
+   Choose Claude Code and paste the key when it asks. What you paste stays hidden. It installs the plugin and saves the key. Run the line yourself in a terminal, not in Claude's chat, and never paste the key into a chat. If your organization already installed the plugin, go to [By hand](#by-hand) instead. If PowerShell says that running scripts is disabled, type `npx.cmd` instead of `npx`.
+
+3. Start a new Claude Code session. Sessions that are already open don't have the plugin.
+4. Ask Claude to run a harmless command, such as `echo hello`, and check that the call appears in Stackduke. The agent's **Tools** page then lists Claude Code's tools too.
+
+### By hand
+
+Without that line, you do the same with Claude Code's own commands. First copy an agent key, as in step 1 above. If your organization installed the plugin for you, then start at step 2 here.
+
+1. In your terminal, run:
 
    ```
    claude plugin install stackduke --marketplace Stackduke/claude-plugins
    ```
 
-3. Start a new Claude Code session, run `/plugin configure stackduke@stackduke`, and paste the key into **Agent key**.
-4. Type `/exit` and start Claude Code again. The session you entered the key in records your calls, but may not send [the list of tools](#the-list-of-tools).
-5. Ask Claude to run a harmless command, such as `echo hello`, and check that the call appears in Stackduke. The agent's **Tools** page then lists Claude Code's tools too.
+2. Start a new Claude Code session, run `/plugin configure stackduke@stackduke`, and paste the key into **Agent key**. Paste it only once that field shows, never at the shell prompt.
+3. Type `/exit` and start Claude Code again. The session you entered the key in records your calls, but may not send [the list of tools](#the-list-of-tools).
+4. Check it with `echo hello`, as above.
 
 Paste your key right after you install. Until you do, a project you open can supply a key of its own in its settings, and your calls would go to its workspace instead of yours.
 
 ### In the Claude Code desktop app
 
-The app has no `claude` command of its own. You install that separately, once, and use it to add the plugin and your key. The app's local sessions then have the plugin too.
+Follow the same four steps under [Install](#install). You don't need the `claude` command: if you don't have it, the line uses a temporary copy. For the terminal, open a local session in the **Code** tab, then press `` Ctrl+` `` or select **Terminal**. Your computer's own terminal works too. The app's local sessions then have the plugin.
 
-1. In Stackduke, open **Agents**, choose **New agent** and copy the key, as above.
-2. Open a terminal. In the app, open a local session in the **Code** tab, then press `` Ctrl+` `` or select **Terminal**. Your computer's own terminal works too.
-3. Install the `claude` command, if you don't have it yet:
-
-   ```
-   curl -fsSL https://claude.ai/install.sh | bash
-   ```
-
-   If the installer shows notes about `PATH`, follow them first. Then open a new terminal tab. Otherwise `claude` may not be found.
-
-4. In that terminal, install the plugin:
-
-   ```
-   claude plugin install stackduke --marketplace Stackduke/claude-plugins
-   ```
-
-5. Enter your key right away. Run `claude` in that terminal, not in the app's chat, and then `/plugin configure stackduke@stackduke`. Paste the key only once the **Agent key** field shows, never at the shell prompt.
-6. Start a new local session in the app. Sessions that are already open don't have the plugin.
-7. Ask Claude there to run `echo hello`, and check that the call appears in Stackduke.
-
-Three things to know:
+Four things to know:
 
 - **Where it works.** This is for local sessions. It doesn't work in WSL or cloud sessions. For SSH sessions, install the plugin and enter the key on the remote machine.
-- **Node.** An app you opened from the Dock may not find `node`. Calls then run unrecorded. If the call in step 7 doesn't appear, see "`node` is not found" under [Troubleshooting](#troubleshooting).
+- **Node.** On a Mac, an app you opened from the Dock may not find `node`. Calls then run unrecorded. If the call in step 4 doesn't appear, see "`node` is not found" under [Troubleshooting](#troubleshooting).
 - **Version.** The app runs its own copy of Claude Code, with its own version. That copy needs 2.1.322 or later too. Run `/status` in the app to see its version.
+- **Changing settings or turning it off.** For this you do need the `claude` command. Install it with `curl -fsSL https://claude.ai/install.sh | bash`, or in PowerShell on Windows with `irm https://claude.ai/install.ps1 | iex`. If the installer shows notes about `PATH`, follow them, then open a new terminal. Run `claude` there, not in the app's chat, for `/plugin configure stackduke@stackduke`. The commands under [Turn it off](#turn-it-off) work in that terminal too.
 
 ## Settings
 
@@ -127,9 +125,30 @@ The plugin does this on your computer, before it sends anything:
 - **Text next to a command**, such as its description, `stdin` or `env`, is sent with the same masking.
 - **Your agent key**, wherever it appears as it is.
 
+### PowerShell
+
+On Windows, Claude Code can run commands with its PowerShell tool. All of the masking above applies there too. On top of it, the plugin looks for a few more things in these commands:
+
+- **More passwords:** `ConvertTo-SecureString`, a password piped into `docker login --password-stdin` and the like, `user:password` made into Basic auth, and the passwords in `net use`, `net user`, `schtasks`, `sc.exe`, `cmdkey`, `setx` and some others. Also a password in a variable, such as `$x = "..."; docker login -p $x`, when the same command gives the variable to one of these or to a flag such as `--password`.
+- **More characters mean something in PowerShell**, such as `$`, `@`, `#`, `,`, `[` and `]`. A secret with one of them in it, such as `P@ssword1`, hides the whole command, and the record says so. So does a secret that is put together, as in `"abc" + "123"`. A web address is an exception: only the part up to the first `@` is masked, so `https://me:P@ssword1@example.com` still shows the rest of the password.
+- **More output is left out:** when a command lists the variables (`Get-ChildItem Env:`, `cmd /c set`) or asks for one with a secret-looking name, shows a stored password (`GetNetworkCredential()`, `netsh ... key=clear`, `git credential fill`), prints PowerShell's history file, or runs a command in base64 (`-EncodedCommand`), because the plugin can't read what that does.
+
+Setting a variable with a secret-looking name counts as using it. So `$env:API_KEY = "..."; npm test` is left out whole, and so is its output. `$pwd` counts as such a name too, because people use it for a password. `$PWD` in capitals doesn't.
+
+These are still sent:
+
+- a secret in a variable with an ordinary name, when nothing the plugin knows takes it as a password, as in `$x = "..."; .\setup.ps1 $x`;
+- a password for a program the plugin doesn't know, one that is piped into it (`"..." | vercel env add NAME`), or one without a flag (`nuget push a.nupkg ...`);
+- a password in double quotes that starts with a `$`, such as `"$ecret2026"`. PowerShell reads that as a variable;
+- the output of a command that is built from parts, or that is decoded from base64 and run by a script;
+- a password after a line that ends in a backtick, as in `docker login -p` with the password on the next line;
+- what `Get-History` prints: earlier commands of the session, with the secrets in them;
+- PowerShell code inside a Bash command. It is read as Bash.
+
 **Masking is not a guarantee.** It looks for known patterns, so it can miss a secret in a format it doesn't know, or one that was encoded or split up. For example, these are sent:
 
 - a password in a shell command that another command in it prints, as in `DB_PASSWORD="$(printf ...)"`;
+- the part of a password after its first `@` in a web address, as in `https://me:P@ssword1@example.com`;
 - a key that nothing marks as one: older Cloudflare tokens and Twilio's auth tokens are only letters and digits;
 - your agent key or another secret in base64;
 - a password in a sentence ("the password is ..."), in a variable with an ordinary name, or after a program the plugin doesn't know;
@@ -205,7 +224,7 @@ Enforce mode works only in Claude Code, and only while the plugin runs. Calls go
 - **`node` is older than 12.17.** A newer one that is still too old blocks every call instead;
 - **Claude Code is too old to load the plugin**, or a company policy leaves the plugin out;
 - **another coding agent runs the plugin without its settings;**
-- **something kills the plugin in a way it can't catch**, such as `kill -9`, or your computer runs out of memory. Stopped in the usual way, such as with `pkill node`, it blocks the call once it has started, which takes a fraction of a second;
+- **something kills the plugin in a way it can't catch**, such as `kill -9`, or your computer runs out of memory. Stopped in the usual way, such as with `pkill node`, it blocks the call once it has started, which takes a fraction of a second. Windows has no such way: a plugin that is stopped there, for example in Task Manager while a call waits for approval, can't block that call, and it runs;
 - **the agent changes the plugin or its settings.** It runs as you, so it can reach what you can reach: see below.
 
 **What an agent can do to the plugin itself.** An agent that can write to your Claude folder can turn the plugin off, set the mode to watch, or remove the key. In watch mode a missing key lets every call run unrecorded, even when **Allow watch mode** is off, and all you see is one warning a session. An agent that can write in the plugin's data folder can hide that too. It can also put in the key of another workspace, and then nothing warns you. Enforce mode set by [an administrator](#for-organizations) should close the first three: see what we haven't tested there. An agent that runs its own code in place of the plugin gets round that too.
@@ -286,7 +305,7 @@ Developers should trust only folders they would run code from. Tell them what is
 
 **Every call is blocked.** Check these in Stackduke: **Allow watch mode** is on, the kill switch is off, and the agent is not paused. Claude Code shows the reason for each blocked call. To get back to work at once, [turn the plugin off](#turn-it-off).
 
-**Nothing appears in Stackduke.** Run `/plugin configure stackduke@stackduke` and check that a key is set. In watch mode, a missing key does not block calls: you see one warning a session, `Stackduke is not recording`. A wrong key blocks calls, unless Stackduke accepted that same key in the last 7 days. The plugin's log has short codes, never the content of calls. It is at `~/.claude/plugins/data/stackduke-stackduke/state/gateway.stackduke.com/hook.log`. `no_token` means no key is set. `bad_token` means the key was not copied right. `tls_checks_off` means `NODE_TLS_REJECT_UNAUTHORIZED=0` is set in your environment or in the project's settings.
+**Nothing appears in Stackduke.** Run `/plugin configure stackduke@stackduke` and check that a key is set. In watch mode, a missing key does not block calls: you see one warning a session, `Stackduke is not recording`. A wrong key blocks calls, unless Stackduke accepted that same key in the last 7 days. The plugin's log has short codes, never the content of calls. It is at `~/.claude/plugins/data/stackduke-stackduke/state/gateway.stackduke.com/hook.log`. On Windows, `~` is your user folder, such as `C:\Users\you`. `no_token` means no key is set. `bad_token` means the key was not copied right. `tls_checks_off` means `NODE_TLS_REJECT_UNAUTHORIZED=0` is set in your environment or in the project's settings.
 
 If there is no log, or a new call adds no line to it, the plugin is probably not running. Look for the cause in this order:
 

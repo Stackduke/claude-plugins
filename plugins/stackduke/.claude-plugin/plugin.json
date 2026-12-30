@@ -1,7 +1,7 @@
 {
   "name": "stackduke",
   "displayName": "Stackduke",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Records the tool calls Claude Code makes in your Stackduke workspace, and lists the tools it has. Masks common kinds of secrets on your computer before it sends anything.",
   "author": {
     "name": "Stackduke"

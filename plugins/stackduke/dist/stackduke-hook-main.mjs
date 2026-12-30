@@ -44,15 +44,15 @@ function makeDir(path) {
 }
 function makeOnce(path) {
   const missing = [];
-  let at = path;
-  let stat = statSync(at, { throwIfNoEntry: false });
-  while (!stat && dirname(at) !== at) {
-    missing.push(at);
-    at = dirname(at);
-    stat = statSync(at, { throwIfNoEntry: false });
+  let at2 = path;
+  let stat = statSync(at2, { throwIfNoEntry: false });
+  while (!stat && dirname(at2) !== at2) {
+    missing.push(at2);
+    at2 = dirname(at2);
+    stat = statSync(at2, { throwIfNoEntry: false });
   }
   if (!stat?.isDirectory()) throw new Error("not_a_folder");
-  if (KERNEL.test(realpathSync(at))) throw new Error("kernel_folder");
+  if (KERNEL.test(realpathSync(at2))) throw new Error("kernel_folder");
   for (const dir of missing.reverse()) {
     try {
       mkdirSync(dir, { mode: 448 });
@@ -76,7 +76,7 @@ function list(path, max = LIST_MAX) {
 }
 var GATEWAY = { url: "https://gateway.stackduke.com", allowLoopback: false, codexFiles: "codex" };
 var HOOK_NAME = "stackduke-hook";
-var HOOK_VERSION = "0.1.0";
+var HOOK_VERSION = "0.1.1";
 var CODEX_NAME = "stackduke-codex";
 var ConfigError = class extends Error {
   constructor(code, message) {
@@ -624,8 +624,8 @@ var Outbox = class {
     return this.items.find((i) => i.actionId === actionId);
   }
   remove(item) {
-    const at = this.items.indexOf(item);
-    if (at >= 0) this.items.splice(at, 1);
+    const at2 = this.items.indexOf(item);
+    if (at2 >= 0) this.items.splice(at2, 1);
     void this.persist();
   }
 };
@@ -1523,6 +1523,7 @@ var Stackduke = class {
 import { execFileSync } from "node:child_process";
 import { userInfo as userInfo2 } from "node:os";
 import { createHmac } from "node:crypto";
+import { homedir as homedir2 } from "node:os";
 import { join as join2 } from "node:path";
 var REDACTED = "[REDACTED]";
 var AFTER_ESCAPE = String.raw`(?<=\\[nrt]|\\u[0-9A-Fa-f]{4}|\\x[0-9A-Fa-f]{2}|%[0-9A-Fa-f]{2})`;
@@ -1554,17 +1555,17 @@ var QUOTES = new RegExp(`^${Q}|${Q}$`, "g");
 var QUOTED = new RegExp(String.raw`^(${Q})(?:(?!\1).)*(?:\1)?`);
 function valuesOnLines(t) {
   const spans = [];
-  const hide2 = (at2, text, whole = false) => {
+  const hide2 = (at3, text, whole = false) => {
     const length = (whole ? void 0 : QUOTED.exec(text)?.[0].length) ?? text.length;
-    if (length > 0 && !/^(?:\\{0,3}["'])?\[REDACTED/.test(text)) spans.push({ from: at2, to: at2 + length, by: REDACTED });
+    if (length > 0 && !/^(?:\\{0,3}["'])?\[REDACTED/.test(text)) spans.push({ from: at3, to: at3 + length, by: REDACTED });
   };
   const lines = t.split("\n");
   let named2 = false;
-  let at = 0;
+  let at2 = 0;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trimEnd();
-    const start = at;
-    at += lines[i].length + 1;
+    const start = at2;
+    at2 += lines[i].length + 1;
     const isValue2 = named2;
     named2 = false;
     const m = FIELD.exec(line);
@@ -1587,8 +1588,8 @@ function valuesOnLines(t) {
       const front = FRONT.exec(next);
       const inside = next.slice(front[0].length);
       if (inside === "" ? !block : front[1].length <= own2 || !block && first && NO_VALUE.test(inside)) break;
-      hide2(at + front[0].length, inside, block);
-      at += lines[++i].length + 1;
+      hide2(at2 + front[0].length, inside, block);
+      at2 += lines[++i].length + 1;
     }
   }
   return spans;
@@ -1601,21 +1602,21 @@ function jwts(t) {
   for (const run of t.matchAll(/[A-Za-z0-9_.-]+/g)) {
     const parts = run[0].split(".");
     const long = (k, least = 8) => (parts[k]?.length ?? 0) >= least;
-    let at = run.index;
-    for (let i = 0; i < parts.length; at += parts[i++].length + 1) {
+    let at2 = run.index;
+    for (let i = 0; i < parts.length; at2 += parts[i++].length + 1) {
       if (!long(i, 11) || !parts[i].includes("eyJ")) continue;
-      const before = Math.max(0, at - 6);
-      start.lastIndex = at - before;
-      const found = start.exec(t.slice(before, at + parts[i].length));
+      const before = Math.max(0, at2 - 6);
+      start.lastIndex = at2 - before;
+      const found = start.exec(t.slice(before, at2 + parts[i].length));
       if (found === null) continue;
       const from = before + found.index;
-      if (from + 11 > at + parts[i].length) continue;
+      if (from + 11 > at2 + parts[i].length) continue;
       const five = parts[i + 1] === "" && long(i + 2) && parts[i + 3] !== void 0 && long(i + 4, 16);
       if (!five && !(long(i + 1) && long(i + 2))) continue;
       const last = i + (five ? 4 : 2);
-      const to = at + parts.slice(i, last + 1).join(".").length;
+      const to = at2 + parts.slice(i, last + 1).join(".").length;
       spans.push({ from, to, by: REDACTED });
-      while (i < last) at += parts[i++].length + 1;
+      while (i < last) at2 += parts[i++].length + 1;
     }
   }
   return spans;
@@ -1687,6 +1688,140 @@ function codeSecrets(t) {
   }
   return spans;
 }
+var POWERSHELL_SIGNS = /[\u0085[\],@#$\u2018-\u201e]/;
+var RUNS_TEXT = /(?:^|[^\w-])(?:[&.]|iex|Invoke-Expression|ii|Invoke-Item|Start-Process|saps|start|(?:cmd|powershell|pwsh|wsl)(?:\.exe)?|-c(?:ommand)?|-ArgumentList|-ScriptBlock|\/[ck])(?:\s{1,8}-\w{1,32}(?:\s{1,8}RunAs)?){0,3}[\s("'$]{0,16}$/i;
+var ASSIGNS = /(?:=\s{1,8}|\$[\w:.{}[\]"']{1,128}[-+*/%?]{0,2}=|@\{[^\n]{0,190}=|\{\s{0,8})$/;
+var straight = (t) => t.replace(/[\u2018-\u201b]/g, "'").replace(/[\u201c-\u201e]/g, '"').replace(/[\u2013-\u2015]/g, "-").replace(/\x60\r?\n/g, (m) => " ".repeat(m.length));
+var inBashQuotes = (t) => straight(t).replace(/\\/g, "/").replace(/\x60/g, "\\");
+var withHome = (t) => t.replace(/(?:\$\{?(?:HOME|env:USERPROFILE|env:HOME)\}?|%USERPROFILE%)(?=[\\/])/gi, "~");
+var SCOPE = String.raw`(?:(?:env|global|script|local|private|using|variable):)?`;
+var VARIABLE = String.raw`\$(?:\{${SCOPE}(\w{1,128})\}|${SCOPE}(\w{1,128}))`;
+var variablesIn = (t) => [...t.matchAll(new RegExp(VARIABLE, "gi"))].map((m) => m[1] ?? m[2]);
+var NAME2 = String.raw`(?:password|passwd|passphrase|passcode|(?<!by|com|tres|sur|over|under)pass|pwd|secret|token|api[-_]?key|access[-_]?key|private[-_]?key|account[-_]?key|auth[-_]?key|subscription-key|authorization)`;
+var SECRET_NAME = new RegExp(`${NAME2}$`, "i");
+var PARAMETER = new RegExp(String.raw`(?<![^\s"',({[])(?:--?|/)(?!-?(?:no|with|show|use|print|get|has|is|skip|require|reset|change|generate|include|allow)[-A-Z_])[\w-]{0,64}?${NAME2}(?:[:=][ \t]{0,8}|[ \t]{1,8}|["'][ \t]{0,8},[ \t]{0,8})`, "gi");
+var FLAGS = [[/\bschtasks\b/i, /[ \t][-/]r?p(?:[ \t]{1,8}|:)/gi], [/\bsc(?:\.exe)?["']?[ \t]/i, /\bpassword=[ \t]{0,8}/gi], [/\b(?:certutil|signtool|ps(?:exec|kill|list|info|service|shutdown|loggedon)(?:64)?|winrs|wbadmin|bcp|osql)\b/i, /[ \t][-/](?:p|password)(?:[ \t]{1,8}|:)/gi], [/\b(?:nuget|choco)\b/i, /[ \t](?:setapikey[ \t]{1,8}|--?k(?:ey)?(?:=|[ \t]{1,8}))/gi], [/\bnetsh\b/i, /\bkey(?:Material)?=[ \t]{0,8}(?!["']?clear\b)/gi]];
+var READER = String.raw`(?:ConvertTo-SecureString\b|[^|;\n]{1,1024}?(?:--password-stdin|--with-token|--passphrase-fd[ =]0|--(?:api-?key|token|secret)-stdin|--stdin|-passin[ \t]{1,8}stdin)\b)`;
+var READS_INPUT = new RegExp(String.raw`\|\s{0,64}${READER}`, "gi");
+var EACH = /(?:(?<=\n)["']@|"[^"\n]{1,4096}"|'[^'\n]{1,4096}'|(?<=\b(?:echo|Write-Output)[ \t]{1,8})[^\s"'|;]{1,4096})(?=[ \t)]{0,8}\|\s{0,8}(?:%|foreach(?:-object)?|Out-String|Select-Object)(?![\w-]))/gi;
+var SECURE = /\bConvertTo-SecureString\b(?:[ \t]{1,8}-(?!k|se)[a-z]\w{0,32}(?::\$\w{1,8})?){0,8}(?::|[ \t]{1,8})/gi;
+var CREDENTIAL = /\b(?:NetworkCredential|AuthenticationHeaderValue)["']?(?:\][ \t]{0,8}::new)?[ \t]{0,8}(?:-\w{1,32}[ \t]{1,8})?@?\(?[ \t]{0,8}[^,;\n]{1,256},\s{0,8}/gi;
+var BASIC = /\b(?:GetBytes|ToBase64String)[ \t]{0,8}\([\s(]{0,16}/gi;
+var BY_NAME = /(?:\bSetEnvironmentVariable|\.(?:Add|Set|SetRequestHeader|TryAddWithoutValidation))[ \t]{0,8}\(\s{0,8}["']([^"'\n]{1,128})["']\s{0,8},\s{0,8}/gi;
+var ENTRY = new RegExp(String.raw`(?<![\w-])[\w-]{0,64}?${NAME2}["']?\]?[ \t]{0,8}\+?=(?!=)[ \t]{0,8}(?=["'@([$])`, "gi");
+var IN_JSON = new RegExp(String.raw`${NAME2}(?:[\\\x60]{1,3}"|"")[ \t]{0,8}:[ \t]{0,8}(?:[\\\x60]{1,3}"|"")([^"\\\x60\n]{1,4096})`, "gi");
+var SETS2 = /(?<![\w-])(?:setx|si|sv|sp|nv|ni|Set-(?:Item|Variable|ItemProperty|Content)|New-(?:Item|Variable|ItemProperty)|reg(?:\.exe)?[ \t]{1,8}add)(?:\.exe)?(?![\w-])([^;|\n]*)/gi;
+var NET = /(?<![\w-])net1?(?:\.exe)?["']?[ \t]{1,8}(use|user)(?![\w-])([^;|\n]*)/gi;
+var GIVEN2 = new RegExp(String.raw`(?:\b(?:login|mysql\w{0,8}|mariadb\w{0,8}|sshpass|sqlcmd|redis-cli|cqlsh|mongosh|7za?|zip|unzip|plink|pscp|putty|bcp|osql)(?:\.exe)?["']?[ \t][^\n;|]{0,512}?(?<=[ \t])-(?:pw?|a)[ \t]{0,4}["']?|(?<=[ \t])(?:-u|--user)[ \t=]{1,4}["']?[^\s:"';|]{1,128}:|\b(?:Bearer|Basic|Token)[ \t]{1,4}|\b(?:password|passwd|pwd|pass|token|secret|api_?key)=["']?|://[^\s:/@]{1,128}:)${VARIABLE}`, "gi");
+var WORDS2 = /(?:"[^"]*"?|'[^']*'?|[^\s"'])+/g;
+var ASSIGNED = new RegExp(String.raw`${VARIABLE}[ \t]{0,8}\+?=(?!=)\s{0,8}`, "gi");
+var TEXT2 = /"[^"]*"|'[^']*'/y;
+var ONE_VARIABLE = new RegExp(String.raw`("?)${VARIABLE}(?:\.\w{1,64}|\[\w{0,16}\]){0,4}\1(?=[\s;|)},]|$)`, "iy");
+var NO_TEXT = /^\$(?:\{[\w:]{1,128}\}|\([^()"']{0,256}\)|[\w:]{1,128})$/;
+var SCHEME = /^["'](?:Bearer|Basic|Token|Bot|ApiKey|SharedKey|Digest)[ \t]{1,4}/i;
+var BARE = /[^\s;|&<>(){}\x60"',]+(?=[\s;|)},]|$)/y;
+var GOES_ON = /[ \t]{0,64}(?:\+|-(?:f|join|c?replace|split)\b)|[^\s;|&<>)}\],]/iy;
+var USER = /^(?![a-z]:[/\\])(?:\$\{[^}]{0,256}\}|\$\([^()]{0,256}\)|\$(?:env:)?\w{1,128}(?!\w)|[^\s:$"'/]){1,256}:(?!\/\/)/i;
+var at = (re, t, from) => {
+  re.lastIndex = from;
+  return re.exec(t);
+};
+function powerShellSecrets(text, isSecret2) {
+  const t = straight(text);
+  const spans = [];
+  let unclear = false;
+  const given = /* @__PURE__ */ new Map();
+  const give2 = (name, kind = "whole") => void (given.get(name.toLowerCase()) !== "whole" && given.set(name.toLowerCase(), kind));
+  const add2 = (from, to) => void (from < to && spans.push({ from, to }));
+  const statement = (from) => /^[^;\n|)]*/.exec(t.slice(from, from + 1024))[0];
+  const take = (from, kind = "whole") => {
+    const variable = at(ONE_VARIABLE, t, from);
+    if (variable !== null) {
+      give2(variable[2] ?? variable[3], kind === "pair" ? kind : "whole");
+      if (at(GOES_ON, t, from + variable[0].length)?.[0].includes("+")) unclear ||= /["']/.test(statement(from));
+      return;
+    }
+    const c = t[from] ?? "";
+    if (c === "@" && /["']/.test(t[from + 1] ?? "")) unclear = true;
+    else if (c === '"' || c === "'") {
+      const quoted2 = at(TEXT2, t, from)?.[0];
+      if (quoted2 === void 0) return void (unclear ||= kind !== "set" || /^.[^\s;|)]/.test(t.slice(from, from + 2)));
+      const more = at(GOES_ON, t, from + quoted2.length) !== null;
+      const skip = (kind === "pair" ? (USER.exec(quoted2.slice(1))?.[0].length ?? quoted2.length) + 1 : SCHEME.exec(quoted2)?.[0].length) ?? 1;
+      const own2 = quoted2.slice(skip, -1);
+      if (more && kind === "pair") unclear ||= /["']/.test(statement(from).replace(/^"\{0\}:\{1\}"|":"/g, ""));
+      else if (c === '"' && NO_TEXT.test(own2)) variablesIn(own2).forEach((name) => give2(name));
+      else if (own2 !== "*") add2(from + skip, from + quoted2.length - 1);
+      if (more && kind !== "pair") unclear = true;
+    } else if (c === "(" || c === "$" && t[from + 1] === "(" || c === "[") {
+      const rest = t.slice(from, from + 300);
+      unclear ||= /^\$\([^()]{0,256}\)[^\s;|)},\]]/.test(rest) || /^(?:[$(\s]{0,16}(?:\[[\w.[\]]{1,64}\][ \t]{0,8}(?=["'(]))?)[$(\s]{0,16}@?["']/.test(rest);
+    } else if (kind === "whole") {
+      const word = at(BARE, t, from)?.[0];
+      if (word === void 0) unclear ||= /[^\s;|&<>(){},]/.test(c);
+      else if (!/^(?:[-/]|\*$)/.test(word)) add2(from, from + word.length);
+    } else if (kind === "set") unclear ||= /^[\w+=/.-]{0,256}\d[\w+=/.-]{0,256}[ \t]{0,8}(?:[;}\r\n]|$)/.test(t.slice(from, from + 530)) && !/^(?:[\d.]+(?![\w-])|[A-Za-z]+-)/.test(t.slice(from, from + 64));
+  };
+  const after2 = (m) => m.index + m[0].length;
+  const isName = (word) => {
+    const name = /^["']?(?:(?:env|variable):[\\/]?)?([\w.-]{1,128})["']?$/i.exec(word)?.[1];
+    return name !== void 0 && (SECRET_NAME.test(name) || isSecret2(name));
+  };
+  const wordsOf2 = (m, args) => [...args.matchAll(WORDS2)].map((w) => ({ from: after2(m) - args.length + w.index, text: w[0] }));
+  for (const re of [PARAMETER, SECURE, CREDENTIAL, ...FLAGS.filter(([program]) => program.test(t)).map(([, flag]) => flag)]) for (const m of t.matchAll(re)) take(after2(m));
+  for (const m of t.matchAll(ENTRY)) take(after2(m), "set");
+  for (const m of t.matchAll(BY_NAME)) if (isName(m[1])) take(after2(m));
+  for (const m of t.matchAll(IN_JSON)) add2(after2(m) - m[1].length, after2(m));
+  for (const m of t.matchAll(GIVEN2)) give2(m[1] ?? m[2]);
+  if (/ToBase64String/i.test(t)) for (const m of t.matchAll(BASIC)) take(after2(m), "pair");
+  if (new RegExp(READER, "i").test(t)) for (const m of t.matchAll(EACH)) {
+    if (m[0].length > 2 && /(?:^|[;\n({=|]|\b(?:echo|Write-Output)[ \t])\s{0,8}$/i.test(t.slice(Math.max(0, m.index - 32), m.index))) take(m.index);
+    else unclear = true;
+  }
+  for (const m of t.matchAll(SETS2)) {
+    const words = wordsOf2(m, m[1]);
+    const value = words.findIndex((w) => /^(?:-v(?:a\w{0,8})?:?|\/d)$/i.test(w.text));
+    const name = words.findIndex((w) => isName(w.text));
+    if (name < 0) continue;
+    const word = value >= 0 ? words[value + 1] : /^reg/i.test(m[0]) ? void 0 : words.slice(name + 1).find((w) => !/^[-/]\w/.test(w.text));
+    if (word) take(word.from);
+  }
+  for (const m of t.matchAll(NET)) {
+    const words = wordsOf2(m, m[2]).filter((w) => !/^["']?[-/]/.test(w.text));
+    for (const w of /^user$/i.test(m[1]) ? words.slice(1, 2) : words.filter((x) => !/^["']?(?:\\\\|[A-Za-z]:["']?$|\*$)/.test(x.text))) take(w.from);
+  }
+  for (const m of t.matchAll(READS_INPUT)) {
+    const start = Math.max(...[";", "\n", "|", "{", "(", "="].map((c) => m.index === 0 ? -1 : t.lastIndexOf(c, m.index - 1))) + 1;
+    const input = t.slice(start, m.index);
+    const lead = /^\s*(?:(?:echo|write|Write-Output|Write-Host|printf)(?:[ \t]{1,8}-\w{1,32}){0,4}[ \t]{1,8})?/i.exec(input)[0];
+    const own2 = input.slice(lead.length).trimEnd().replace(/\)+$/, "");
+    if (own2.split('"').length % 2 === 0 || own2.split("'").length % 2 === 0 || own2.includes("`")) unclear = true;
+    else if (/\w/.test(lead) ? (own2.match(WORDS2) ?? []).length !== 1 : /^["']/.test(own2) && !/^(?:"[^"]*"|'[^']*')$/.test(own2)) unclear = true;
+    else if (/\w/.test(lead) || /^["'$[]/.test(own2)) take(start + lead.length);
+  }
+  const assigned = [...t.matchAll(ASSIGNED)].map((m) => ({ name: (m[1] ?? m[2]).toLowerCase(), from: after2(m) }));
+  for (const a of assigned) {
+    const found = spans.length;
+    if (given.has(a.name)) take(a.from, given.get(a.name) === "pair" ? "pair" : "set");
+    if (spans.length > found) unclear ||= [...t.matchAll(new RegExp(VARIABLE, "gi"))].some((m) => (m[1] ?? m[2]).toLowerCase() === a.name && (RUNS_TEXT.test(t.slice(Math.max(0, m.index - 100), m.index)) || /^\s{0,8}\|\s{0,8}(?:iex|Invoke-Expression|cmd|powershell|pwsh)\b/i.test(t.slice(after2(m), after2(m) + 40))));
+  }
+  return { spans, unclear };
+}
+var PRINTS_SECRETS = [/(?<![\w$:{.])(?:(?:env|variable):[\\/]?(?:[\w-]{0,128}[*?[]|(?![\w\\/-]))|[\w.\\]{0,64}\bEnvironment::)/i, /\bGet-PSDrive\b[^;\n]{0,256}?\b(?:Env|Variable)\b/i, /\bcmd(?:\.exe)?["']?\s[^\n;]{0,512}?(?:\/[ck]|[&(])[\s"'@]{0,8}set(?![\w-])(?![^"'&|;\n]{0,512}=)/i, /\b(?:Get)?EnvironmentVariables\b|\bWin32_Environment\b|\\Environment(?=["'\s;|)]|$)|\bGetNetworkCredential\b|\bConvertFrom-SecureString\b|\bSecureStringTo\w{1,64}\b/i, /\bGet-(?:AzAccessToken|LapsADPassword|AdmPwdPassword|StoredCredential)\b|\bms-Mcs-AdmPwd\b/i, /\bnetsh\b[^\n;|]{0,1024}?\bkey["']?\s{0,8}=\s{0,8}["']?clear\b/i, /\bDefaultPassword\b|\bWinlogon\b|\bConsoleHost_history\b|\bHistorySavePath\b/i, /\bgit(?:\.exe)?\b[^\n;|]{0,256}?\bcredential(?:-[\w-]{1,32})?["']?\s{1,8}(?:fill|get)\b/i, /\bmanage-bde\b[^\n;|]{0,256}?-protectors\b[^\n;|]{0,256}?-get\b|\bKeyProtector\b/i, /\b(?:powershell|pwsh)(?:-preview)?(?:\.exe)?\b[^\n;|]{0,1024}?[\s"',(][-/]e(?:c|n\w{0,20})?(?=[\s"',:)]|$)/im];
+var NAMED2 = /(?<![\w$:{.])(?:env|variable):[\\/]?([\w-]{1,128})|\bGetEnvironmentVariable\s{0,8}\(\s{0,8}(?:["']([^"'\n]{0,128})["'])?|%(\w{1,128})%|!(\w{1,128})!/gi;
+var GET_VARIABLE = /(?<![\w-])(?:Get-Variable|gv)(?![\w-])([^;|\n)]{0,512})/gi;
+function printsSecrets(text, isSecret2) {
+  const t = straight(text).replace(/\x60(?=\S)/g, "");
+  if (PRINTS_SECRETS.some((re) => re.test(t))) return true;
+  for (const m of t.matchAll(NAMED2)) {
+    const name = m.slice(1).find((n) => n !== void 0);
+    if (name === void 0 || isSecret2(name)) return true;
+  }
+  return [...t.matchAll(GET_VARIABLE)].some((m) => {
+    const names = m[1].split(/[\s"',]+/).filter((w) => w !== "" && !w.startsWith("-"));
+    return names.length === 0 || names.some((n) => /[*?[$(]/.test(n) || isSecret2(n));
+  });
+}
 var READ_MAX = 1e6;
 var LIST_READ_MAX = 2e5;
 var MARKER = "[REDACTED]";
@@ -1744,11 +1879,11 @@ var Reader = class {
     this.isCut = true;
     return i;
   }
-  closes(at) {
+  closes(at2) {
     this.closed ??= closers(this.t);
-    return this.closed.has(at);
+    return this.closed.has(at2);
   }
-  inDouble(at) {
+  inDouble(at2) {
     if (this.doubles === null) {
       const { t } = this;
       this.doubles = new Uint8Array(t.length);
@@ -1759,7 +1894,7 @@ var Reader = class {
         if (t[k] === "\\" && k + 1 < t.length) this.doubles[++k] = open ? 1 : 0;
       }
     }
-    return this.doubles[at] === 1;
+    return this.doubles[at2] === 1;
   }
   closing(i, mark2) {
     const stop = this.stop(i);
@@ -1897,8 +2032,8 @@ var LDAP = { secret: "w", joined: "xvnWZAc" };
 var ZIP = { secret: "P", joined: "*" };
 var RAR = { near: "p", joined: "h" };
 var REDIS = { next: "a", words: ["requirepass", "masterauth"], more: (words, take) => {
-  const at = words.findIndex((w) => /^auth$/i.test(plain(w)));
-  if (at >= 0) take.value(words.slice(at + 1).filter((w) => !isFlag(w)).pop());
+  const at2 = words.findIndex((w) => /^auth$/i.test(plain(w)));
+  if (at2 >= 0) take.value(words.slice(at2 + 1).filter((w) => !isFlag(w)).pop());
 } };
 var MSSQL = { secret: "P" };
 var CURL = { pair: "uUE", joined: "sSfkLvgGIjNOJRZ0123456#ailnpq", words: ["--oauth2-bearer"], pairs: ["--user", "--proxy-user", "--cert", "--proxy-cert"], more: (words, take) => {
@@ -1918,8 +2053,8 @@ var ORACLE = { more: (words, take) => {
   }
 } };
 var LAST_OF = (after2, from) => ({ more: (words, take) => {
-  const at = words.findIndex((w) => after2.includes(plain(w)));
-  if (at >= 0) take.value(others(words.slice(at + 1))[from]);
+  const at2 = words.findIndex((w) => after2.includes(plain(w)));
+  if (at2 >= 0) take.value(others(words.slice(at2 + 1))[from]);
 } });
 var HTPASSWD = { more: (words, take) => void (words.some((w) => /^-[A-Za-z0-9]{0,8}b/.test(plain(w))) && take.value(others(words).pop())) };
 var SECRETS_SET = { more: settings };
@@ -1992,11 +2127,11 @@ add("kubectl oc", { more: (words, take) => words.forEach((w) => /^["']?--from-li
 var NO_LOGIN = new Set("ssh scp sftp mosh telnet nc ncat nmap echo printf grep rg git cat mkdir tmux screen run exec compose start build up create".split(" "));
 var LOGINS = new Set("docker podman buildah skopeo nerdctl helm oras crane az oc cf".split(" "));
 var escape = (s) => s.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&");
-var NAME2 = new RegExp(String.raw`(?<![\w.-])(${[...PROGRAMS.keys()].sort((a, b) => b.length - a.length).map(escape).join("|")})(?:\.exe)?(?=["']?(?:[ \t<]|\\\r?\n))`, "g");
+var NAME3 = new RegExp(String.raw`(?<![\w.-])(${[...PROGRAMS.keys()].sort((a, b) => b.length - a.length).map(escape).join("|")})(?:\.exe)?(?=["']?(?:[ \t<]|\\\r?\n))`, "g");
 var LOGIN = /(?<![\w.-])([\w.-]{1,64})(?=(?:[ \t]{1,8}[\w.:/=@-]{1,64}){0,2}[ \t]{1,8}login(?:[ \t]|\\\r?\n))/g;
 var LONG = /(?<![\w-])(?:--?(?:(?:src|dest|new)?(?:store|key)pass|pw|pass|password|passwd|passphrase|passcode|token|secret|api-?key|access-?key|requirepass|masterauth)|--auth-?key|--(?!no-|with-|show-|use-|print-|get-)[A-Za-z][\w.-]{0,48}?[-._](?:pw|pass|password|passwd|passphrase|passcode|token|secret|api-?key|access-?key|secret-?key|auth-?key|account-?key))(?:=|(?=[ \t]|\\\r?\n))/gi;
 var LONG_WORD = new RegExp(`^${LONG.source}`, "i");
-var USER = /(?<![\w-])(?:-u|--user)(?=[ \t])/g;
+var USER2 = /(?<![\w-])(?:-u|--user)(?=[ \t])/g;
 var FEEDS = /(?<![\w.-])(echo|printf|yes|cat|sudo|doas|chpasswd|passwd|docker|podman|cryptsetup|gh|glab|helm|oras|gpg2?|openssl|kinit|npx|wrangler|ssh|kubectl)(?=[ \t]|\\\r?\n)/g;
 var READS = new Set("passwd smbpasswd cryptsetup kinit".split(" "));
 var READS_FLAG = /^--?(?:(?:[\w-]{0,32}-)?(?:password|passphrase|pass|token|secret|pw)-(?:stdin|fd)|with-token)(?:=|$)/;
@@ -2021,8 +2156,8 @@ function reads(words, depth = 0) {
     if (asks) {
       const then = reads(words.slice(i), depth);
       const left = words.slice(i);
-      const at = left.findIndex((w) => /^(?:(?:ba|z|da|k|mk|a|fi)?sh|su)$/.test(base(w)));
-      const shell = left.length === 0 ? root : at >= 0 && left.slice(at + 1).every((w) => /^-(?:[a-z]{0,8}[abd-z])?$/.test(plain(w)));
+      const at2 = left.findIndex((w) => /^(?:(?:ba|z|da|k|mk|a|fi)?sh|su)$/.test(base(w)));
+      const shell = left.length === 0 ? root : at2 >= 0 && left.slice(at2 + 1).every((w) => /^-(?:[a-z]{0,8}[abd-z])?$/.test(plain(w)));
       return { first: "whole", rest: then?.first ?? null, runs: then === null, shell };
     }
   }
@@ -2116,10 +2251,10 @@ function look(program, words, take) {
   program.more?.(words, take);
 }
 function lookLogin(words, take) {
-  const at = words.findIndex((w) => plain(w) === "login");
-  if (at < 1 || at > 3 || words.slice(0, at).some((w) => NO_LOGIN.has(base(w)))) return;
+  const at2 = words.findIndex((w) => plain(w) === "login");
+  if (at2 < 1 || at2 > 3 || words.slice(0, at2).some((w) => NO_LOGIN.has(base(w)))) return;
   const sure = LOGINS.has(base(words[0]));
-  look({ secret: "p" }, words.slice(at + 1), { ...take, value: (w, skip) => (sure || !/^\d{1,5}(?::\d{1,5})?$/.test(plain(w).slice(skip ?? 0))) && take.value(w, skip) });
+  look({ secret: "p" }, words.slice(at2 + 1), { ...take, value: (w, skip) => (sure || !/^\d{1,5}(?::\d{1,5})?$/.test(plain(w).slice(skip ?? 0))) && take.value(w, skip) });
 }
 var PROGRAM = String.raw`(?:[\w.~-]{0,64}/){0,8}[a-z]{2,32}[a-z_-]{0,32}\d{0,2}[ \t]`;
 var BACKTICKS2 = String.raw`\x60${PROGRAM}[^\x60\n]{0,1024}\x60`;
@@ -2156,15 +2291,15 @@ function taker(spans, asIs = false) {
     const parts = text ? [{ from: 0, to: raw.length }] : literals(raw);
     for (const p of parts) {
       let part = raw.slice(p.from, p.to);
-      let at = from + p.from;
+      let at2 = from + p.from;
       const open = /^\\?["']/.exec(part)?.[0].length ?? 0;
       const bare = part.slice(open).replace(/\\?["']$/, "");
       if (/^["']*$/.test(bare) || bare === MARKER || !text && !part.startsWith("'") && IS_VARIABLE.test(bare)) continue;
       if (parts.length > 1 || p.to - p.from < raw.length) {
-        at += open;
+        at2 += open;
         part = bare;
       }
-      spans.push({ from: at, to: at + part.length });
+      spans.push({ from: at2, to: at2 + part.length });
     }
   };
   const value = (w, skip = 0) => {
@@ -2177,12 +2312,12 @@ function taker(spans, asIs = false) {
     const text = asIs || quote.endsWith("'");
     const user = (text ? [{ from: 0, to: w.raw.length - from }] : literals(w.raw.slice(from))).find((p) => w.raw.slice(from + p.from, from + p.to).includes(between));
     if (!user) return;
-    const at = w.raw.indexOf(between, from + user.from);
+    const at2 = w.raw.indexOf(between, from + user.from);
     let to = quote !== "" && w.raw.endsWith(quote) ? w.raw.length - quote.length : w.raw.length;
-    if (until !== void 0 && w.raw.lastIndexOf(until) > at + 1) to = w.raw.lastIndexOf(until);
-    if (at + 1 >= to) {
-      if (between === ":") push(w.from + from, w.raw.slice(from, at), text);
-    } else push(w.from + at + 1, w.raw.slice(at + 1, to), text);
+    if (until !== void 0 && w.raw.lastIndexOf(until) > at2 + 1) to = w.raw.lastIndexOf(until);
+    if (at2 + 1 >= to) {
+      if (between === ":") push(w.from + from, w.raw.slice(from, at2), text);
+    } else push(w.from + at2 + 1, w.raw.slice(at2 + 1, to), text);
   } };
 }
 function merged(spans) {
@@ -2232,12 +2367,12 @@ function* document(reader, end, until) {
     line = next + 1;
   }
 }
-function fed(reader, name, at, command, take) {
+function fed(reader, name, at2, command, take) {
   const { t } = reader;
   const lines = () => command.until !== null ? document(reader, command.end, command.until) : command.fed.flatMap(linesIn);
   const given = command.fed.length > 0 || command.until !== null;
   if (given) {
-    const input = reads([{ from: at, to: at + name.length, raw: name }, ...command.words]);
+    const input = reads([{ from: at2, to: at2 + name.length, raw: name }, ...command.words]);
     if (input) give(lines(), input, take);
   }
   const prints2 = name === "echo" || name === "printf" || name === "yes";
@@ -2247,7 +2382,7 @@ function fed(reader, name, at, command, take) {
   const group = /^(?:[;\n][^|(){}]{0,512})?[ \t]{0,8}[)}][ \t]{0,8}(?=\|)/.exec(t.slice(end, end + 600));
   if (group) {
     end += group[0].length;
-    first = /(?:^|[({])\s*$/.test(t.slice(Math.max(0, at - 64), at));
+    first = /(?:^|[({])\s*$/.test(t.slice(Math.max(0, at2 - 64), at2));
   }
   for (let stage = 0; stage < 4 && t[end] === "|" && t[end + 1] !== "|"; stage++) {
     let from = end + (t[end + 1] === "&" ? 2 : 1);
@@ -2280,28 +2415,28 @@ function readSecrets(t, reader, take) {
       const name = m[1] ?? "";
       if (reader.isCut) return;
       if (read4.get(re.source + name)?.has(m.index)) continue;
-      let at = m.index + m[0].length;
-      if (t[at] === '"' || t[at] === "'") at++;
-      const command = readCommand(reader, at);
+      let at2 = m.index + m[0].length;
+      if (t[at2] === '"' || t[at2] === "'") at2++;
+      const command = readCommand(reader, at2);
       read4.set(re.source + name, new Set(command.words.map((w) => w.from)));
       each(name, command, m.index);
     }
   };
-  const word = (at) => {
-    const { to } = reader.wordEnd(at);
-    reader.left -= to - at;
-    return { from: at, to, raw: t.slice(at, to) };
+  const word = (at2) => {
+    const { to } = reader.wordEnd(at2);
+    reader.left -= to - at2;
+    return { from: at2, to, raw: t.slice(at2, to) };
   };
-  from(NAME2, (name, { words }) => look(PROGRAMS.get(name), words, take));
-  if (t.includes("login")) from(LOGIN, (name, { words }, at) => lookLogin([{ from: at, to: at + name.length, raw: name }, ...words], take));
-  from(FEEDS, (name, command, at) => fed(reader, name, at, command, take));
+  from(NAME3, (name, { words }) => look(PROGRAMS.get(name), words, take));
+  if (t.includes("login")) from(LOGIN, (name, { words }, at2) => lookLogin([{ from: at2, to: at2 + name.length, raw: name }, ...words], take));
+  from(FEEDS, (name, command, at2) => fed(reader, name, at2, command, take));
   for (const m of t.matchAll(LONG)) {
     if (reader.isCut) return;
     const equals = m[0].endsWith("=");
     const w = word(equals ? m.index + m[0].length : skipSpace(t, m.index + m[0].length));
     if (equals || isValue(w)) take.value(w);
   }
-  for (const m of t.matchAll(USER)) {
+  for (const m of t.matchAll(USER2)) {
     if (reader.isCut) return;
     const w = word(skipSpace(t, m.index + m[0].length));
     if (/^\\?["']?[^\s:]{1,256}:./.test(w.raw)) take.pair(w);
@@ -2325,10 +2460,10 @@ function secretsInList(items) {
   if (!items.every((v) => typeof v === "string")) return [];
   const spans = [];
   const take = taker(spans, true);
-  let at = 0;
+  let at2 = 0;
   const words = items.map((raw) => {
-    const w = { from: at, to: at + raw.length, raw };
-    at = w.to + 1;
+    const w = { from: at2, to: at2 + raw.length, raw };
+    at2 = w.to + 1;
     return w;
   });
   let left = LIST_READ_MAX;
@@ -2348,8 +2483,8 @@ function secretsInList(items) {
   });
 }
 function secretsInArgs(program, args) {
-  const at = program.length + 1;
-  return commandSecrets(`${program} ${args}`).filter((s) => s.from >= at).map((s) => ({ from: s.from - at, to: s.to - at }));
+  const at2 = program.length + 1;
+  return commandSecrets(`${program} ${args}`).filter((s) => s.from >= at2).map((s) => ({ from: s.from - at2, to: s.to - at2 }));
 }
 var LOOPS = /\b(?:for|select)[ \t]{1,8}([A-Za-z_]\w{0,127})|\bread\b([^\n;|&]{0,256})/g;
 var TEE = /(?<![\w.-])tee(?=[ \t]|\\\r?\n)/g;
@@ -2367,11 +2502,11 @@ function writesIntoWildcard(t) {
   for (let i = t.indexOf(">"); i >= 0; i = t.indexOf(">", i + 1)) {
     if (t[i - 1] === "=" || t[i - 1] === "-") continue;
     while (t[i + 1] === ">" || t[i + 1] === "|" || t[i + 1] === "&") i++;
-    const at = skipSpace(t, i + 1);
-    const { to } = reader.wordEnd(at);
-    reader.left -= to - at;
-    if (reader.left <= 0 || wild(t.slice(at, to))) return true;
-    i = Math.max(i, at - 1);
+    const at2 = skipSpace(t, i + 1);
+    const { to } = reader.wordEnd(at2);
+    reader.left -= to - at2;
+    if (reader.left <= 0 || wild(t.slice(at2, to))) return true;
+    i = Math.max(i, at2 - 1);
   }
   const after2 = (re, test) => {
     let read4 = /* @__PURE__ */ new Set();
@@ -2438,19 +2573,19 @@ var NOWHERE = -1;
 function replaced(r, parts) {
   if (parts.length === 0) return r;
   const text = [];
-  const at = new Int32Array(r.text.length + parts.reduce((n2, p) => n2 + p.by.length, 0));
+  const at2 = new Int32Array(r.text.length + parts.reduce((n2, p) => n2 + p.by.length, 0));
   let n = 0;
   let from = 0;
   for (const p of parts) {
     if (from < p.from) text.push(r.text.slice(from, p.from));
-    while (from < p.from) at[n++] = r.at[from++];
+    while (from < p.from) at2[n++] = r.at[from++];
     if (p.by !== "") text.push(p.by);
-    for (let i = 0; i < p.by.length; i++) at[n++] = p.place;
+    for (let i = 0; i < p.by.length; i++) at2[n++] = p.place;
     from = p.to;
   }
   text.push(r.text.slice(from));
-  while (from < r.text.length) at[n++] = r.at[from++];
-  return { text: text.join(""), at: at.subarray(0, n) };
+  while (from < r.text.length) at2[n++] = r.at[from++];
+  return { text: text.join(""), at: at2.subarray(0, n) };
 }
 function placedIn(form, whole, done) {
   let r = done.get(form);
@@ -2458,9 +2593,9 @@ function placedIn(form, whole, done) {
   r = form.after ? placedIn(form.after, whole, done) : whole;
   for (const re of form.codes) {
     const parts = [];
-    const { text, at } = r;
+    const { text, at: at2 } = r;
     re.lastIndex = 0;
-    for (let m = re.exec(text); m !== null; m = re.exec(text)) parts.push({ from: m.index, to: re.lastIndex, by: inPlace(m[0], m[1], form), place: at[m.index] });
+    for (let m = re.exec(text); m !== null; m = re.exec(text)) parts.push({ from: m.index, to: re.lastIndex, by: inPlace(m[0], m[1], form), place: at2[m.index] });
     r = replaced(r, parts);
   }
   done.set(form, r);
@@ -2498,7 +2633,7 @@ var ANY_QUOTE = String.raw`(?:'\\{1,7}''|'"'"'|"""|'''|\\{0,7}["'])`;
 var OPENING = new RegExp(String.raw`^[rbfuRBFULEN@$]{0,2}${ANY_QUOTE}`);
 var CLOSING = new RegExp(String.raw`(?:${ANY_QUOTE}\)?$|\}+$(?<=^[^,]*))`);
 var OR_ELSE = /^(\\?["']?\$\{\w+:?[-=])([^{}]*)\}\\?["']?$/;
-var GOES_ON = /^(?:[^\s;|&<>()\x60"'\\]*\\(?!\\{0,6}["']|\\?[nrtu])|(?:\\{0,7}["']){1,6}(?:[^\s;|&<>(){}[\],:.@/$"'\\]|\\(?![\\"'nrtu])))/;
+var GOES_ON2 = /^(?:[^\s;|&<>()\x60"'\\]*\\(?!\\{0,6}["']|\\?[nrtu])|(?:\\{0,7}["']){1,6}(?:[^\s;|&<>(){}[\],:.@/$"'\\]|\\(?![\\"'nrtu])))/;
 var OPENED = new RegExp(`${ANY_QUOTE}$`);
 var CLOSED = new RegExp(`^${ANY_QUOTE}`);
 var NO_VALUE2 = /(?:^|[^\w-])[A-Za-z_]\w{0,127}=[ \t]{1,8}["'\\$]{0,4}$/;
@@ -2511,15 +2646,15 @@ var FED = new RegExp(String.raw`(?:\b(?:echo|printf)|<<<)(?:[ \t]{1,8}-\w{1,8}){
 var WRITTEN_BREAK = /\\(?:[nr]|x0[ad]|0?1[25])/g;
 var DOCUMENT = /(?<!<)<<(?!<)-?[ \t]{0,8}(?:'([^'\n]{1,64})'|"([^"\n]{1,64})"|\\?([A-Za-z_][\w.-]{0,63}))/y;
 function quotesIn(text, dollar = false) {
-  const at = new Array(text.length).fill("");
+  const at2 = new Array(text.length).fill("");
   const documents = [];
   let quote = "";
   let escapes = true;
   let depth = 0;
   for (let i = 0; i < text.length; i++) {
-    at[i] = quote;
+    at2[i] = quote;
     const c = text[i];
-    if (c === "\\" && escapes) at[++i] = quote;
+    if (c === "\\" && escapes) at2[++i] = quote;
     else if (c === quote) [quote, escapes] = ["", true];
     else if (quote !== "") continue;
     else if (c === '"' || c === "'") [quote, escapes] = [c, c === '"' || dollar && text[i - 1] === "$"];
@@ -2535,21 +2670,21 @@ function quotesIn(text, dollar = false) {
     } else if (c === "\n") {
       for (let word = documents.shift(); word !== void 0; word = documents.shift()) {
         for (let ends = false; !ends; ) {
-          if (i >= text.length) return { at, open: true };
+          if (i >= text.length) return { at: at2, open: true };
           const next = text.indexOf("\n", i + 1);
           const end = next < 0 ? text.length : next;
           ends = text.slice(i + 1, end).replace(/^\t+|\r$/g, "") === word;
-          at.fill("<", i + 1, end);
+          at2.fill("<", i + 1, end);
           i = end;
         }
       }
     }
   }
-  return { at, open: quote !== "" || depth > 0 || documents.length > 0 };
+  return { at: at2, open: quote !== "" || depth > 0 || documents.length > 0 };
 }
 function shownCommand(text, gone, known, ahead) {
   const [breaks, feeds] = [READS_BREAKS.test(text), FEEDS_SHELL.test(text)];
-  const { at, open } = quotesIn(text);
+  const { at: at2, open } = quotesIn(text);
   const out = [];
   let any = false;
   for (let i = 0; i < text.length; ) {
@@ -2561,7 +2696,7 @@ function shownCommand(text, gone, known, ahead) {
     const start = kept ? 0 : (front ?? OPENING.exec(part)?.[0] ?? "").length;
     const end = kept ? 0 : own2 !== void 0 ? start + own2.length : Math.max(start, part.length - (CLOSING.exec(part.slice(start))?.[0].length ?? 0));
     const sure = !kept && known.some((s) => s.from < i && s.to > from);
-    if (start === end || !sure && /^["'\\]*\$\{\w+\}["'\\]*$/.test(part) || !sure && /^["'\\]*(?<!')\$\w+["'\\]*$/.test(part) && at[from + part.indexOf("$")] !== "'") {
+    if (start === end || !sure && /^["'\\]*\$\{\w+\}["'\\]*$/.test(part) || !sure && /^["'\\]*(?<!')\$\w+["'\\]*$/.test(part) && at2[from + part.indexOf("$")] !== "'") {
       out.push(part);
       continue;
     }
@@ -2571,13 +2706,13 @@ function shownCommand(text, gone, known, ahead) {
       out.push(part);
       continue;
     }
-    if (SHELL_SIGNS.test(part.slice(start, end)) || GOES_ON.test(next) || closed !== void 0 && (opened ? closed !== opened : /^(?:(?:\\|'\\)+'|\\{2,}")/.test(closed))) return HIDDEN;
+    if (SHELL_SIGNS.test(part.slice(start, end)) || GOES_ON2.test(next) || closed !== void 0 && (opened ? closed !== opened : /^(?:(?:\\|'\\)+'|\\{2,}")/.test(closed))) return HIDDEN;
     const before = (ahead + text.slice(Math.max(0, from + start - 200), from + start)).slice(-200);
     if (CAN_START.test(breaks ? before.replace(WRITTEN_BREAK, "\n") : before) || feeds && FED.test(before)) return HIDDEN;
     any = true;
     out.push(part.slice(0, start), REDACTED3, part.slice(end));
   }
-  return any && (open || quotesIn(text, true).at.join() !== at.join()) ? HIDDEN : out.join("");
+  return any && (open || quotesIn(text, true).at.join() !== at2.join()) ? HIDDEN : out.join("");
 }
 var PRINTED = /^(?:[^](?:\\{0,3}")?(?:[A-Za-z]{1,16} )?[$<]\((?:(?:[^()]|\([^()]*\))*\)(?:\\{0,3}")?|\s*[\w./-]+(?:\s[^)]*)?)|=(?:\\{0,3}")?\x60[^\x60]*\x60(?:\\{0,3}")?)$/;
 var ONLY_PRINTED = /^[$<]\((?:[^()]|\([^()]*\))*\)(?=[\s;|&<>)]|$)/;
@@ -2618,6 +2753,7 @@ var ORDINARY = /^(?:\d{1,5}|true|false|null|none|nil|undefined|yes|no|on|off|ok|
 var PASSWORD_KEY = /passw|passphrase|^pwd$/i;
 var SECRET_VAR = /token|secret|passw|passphrase|pwd|api_?key|access_?key|private_?key|account_?key|credential|_key$|^key$|_pass$|^pass$|auth(?!or)/i;
 var NOT_SECRET_VAR = /^(?:OLD)?PWD$/;
+var isSecretVariable = (name) => !NOT_SECRET_VAR.test(name) && SECRET_VAR.test(name);
 var VAR_REF = /\$(?:env:)?\{?!?([A-Za-z_][A-Za-z0-9_]{0,127})/gi;
 var LEADS = String.raw`(?:(?:(?:then|do|else|elif|if|while|until|!|\{)|[A-Za-z_]\w{0,127}=(?:"[^"\n]{0,512}"|'[^'\n]{0,512}'|[^\s"';&|]{0,512}))[ \t]{1,8}){0,16}`;
 var WRAPPER = [String.raw`(?:sudo|doas|(?<!\b(?:docker|podman|kubectl)[ \t-][^\n;&|"']{0,256})exec|command|builtin|nohup|time|nice|xargs|watch|setsid|stdbuf|ionice)[ \t]{1,8}(?:-\S{1,16}[ \t]{1,8}(?:\d{1,6}[ \t]{1,8})?){0,4}`, String.raw`timeout[ \t]{1,8}(?:-\S{1,32}[ \t]{1,8}(?:(?:[A-Z]{1,8}|\d[\d.]{0,8}[smhd]?)[ \t]{1,8})?){0,4}\d[\d.]{0,8}[smhd]?[ \t]{1,8}`, String.raw`ssh(?:[ \t]{1,8}-[A-Za-z0-9]{1,16}(?:=\S{0,256})?(?:[ \t]{1,8}[^\s;&|"'-][^\s;&|"']{0,256})?){0,16}[ \t]{1,8}[^\s;&|"'-][^\s;&|"']{0,256}[ \t]{1,8}(?:--[ \t]{1,8})?["']?`].join("|");
@@ -2650,9 +2786,9 @@ var MASKS = [[/-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY[A-Z ]{0,20}-----[\s\S]*?(?:
 var IN_ORDER = [valuesOnLines, ...ON_ONE_LINE.map((re) => [re, `$1${REDACTED3}`])];
 var MORE_MASKS = [COMMANDS, [new RegExp(String.raw`(\bpassword\s{0,8}=\s{0,8})(?=[NnEe]')` + SQL_QUOTED, "gi"), `$1${REDACTED3}`], [new RegExp(String.raw`\b([A-Z0-9_]{0,64}PW)` + SEP_UPPER + VALUE_IN_COMMAND, "g"), `$1$2${REDACTED3}`], [new RegExp(PASS_NAME + String.raw`(\\?["']?[ \t]{0,8}[=:][ \t]{0,8})` + NOT_PASS + String.raw`(?:\\"(?![^"\n]{0,1024}?${RUNS})[^"\n]+?\\"|"(?![^"\n]{0,1024}?${RUNS})[^"\n]+"|'[^'\n]+')`, "gi"), `$1$2${REDACTED3}`], [new RegExp(PASS_NAME + "(=)" + NOT_PASS + String.raw`[^\s"'&;,\\()=]+`, "gi"), `$1$2${REDACTED3}`], [new RegExp(String.raw`^(${LINE_START})(${PASS_WORD}:[ \t]{1,8})` + NOT_PASS + String.raw`[^\s"'#{}[\],()]+(?=[ \t]{0,8}\r?$)`, "gim"), `$1$2${REDACTED3}`], ...IN_ORDER, [/((?<![\w-])(?:secret[ \t]access|api|secret|private|access|account|signing|encryption|master)[ \t]key["']?[ \t]{0,8}[:=][ \t]{0,8})(?!["']?(?:\[REDACTED|https?:))(?=["']?(?:[^\s"',;&|]{0,256}?[\d+=]|[^\s"',;&|]{24}))(?:"[^\s"]{8,}"?|'[^\s']{8,}'?|[^\s"',;&|]{8,})/gi, `$1${REDACTED3}`], [/((?:^|[\s:/"'])_auth[ \t]{0,4}=[ \t]{0,4})["']?[A-Za-z0-9+/=]{8,}["']?(?![\w(.])/gm, `$1${REDACTED3}`], [/(client-key-data["']?[ \t]{0,8}:[ \t]{0,8})["']?[A-Za-z0-9+/=]{8,}["']?/g, `$1${REDACTED3}`], [/(\\{0,3}"auth\\{0,3}"[ \t]{0,8}:[ \t]{0,8})\\{0,3}"(?=[A-Za-z+/]{0,512}[A-Z0-9+/=])[A-Za-z0-9+/=]{8,}\\{0,3}"/g, `$1${REDACTED3}`], [new RegExp(String.raw`(\bidentified\s{1,8}(?:with\s{1,8}\S{1,64}\s{1,8})?(?:by|as)\s{1,8}(?:password\s{1,8})?)` + SQL_VALUE, "gi"), `$1${REDACTED3}`], [new RegExp(String.raw`(\b(?:create|alter)\s{1,8}user\s{1,8}\S{1,128}\s{1,8}identified\s{1,8}by\s{1,8})(?!\[REDACTED\]|${RUNS})(?:(?!${RUNS})[^\s;"'\\|&])+`, "gi"), `$1${REDACTED3}`], [new RegExp(String.raw`((?<![\w-])(?:password(?:\s{1,8}for\s{1,8}\S{1,256}(?:\s{0,8}@\s{0,8}\S{1,256})?)?\s{0,8}[=(]?|crypt\()\s{0,8})(?<=[\s(=])` + SQL_QUOTED, "gi"), `$1${REDACTED3}`], [new RegExp(String.raw`(\b(?:requirepass|masterauth)["']?[ \t]{1,8})(?!\[REDACTED\]|["']?${RUNS})(?:"[^"\n]+"|'[^'\n]+'|(?:(?!${RUNS})[^\s"';|&<>])+)`, "gi"), `$1${REDACTED3}`], [new RegExp(String.raw`(\blogin\s{1,8}\S{1,256}\s{1,8}password\s{1,8})(?!\[REDACTED\]|${RUNS})(?:(?!${RUNS})[^\s"';|&<>])+`, "gi"), `$1${REDACTED3}`], [new RegExp(String.raw`\b([A-Za-z0-9_.-]{0,64}(?:token|secret|password|passwd|passphrase|pwd|api[_-]?key|access[_-]?key|private[_-]?key)[A-Za-z0-9_]{0,64})(\\?["']?[ \t]{0,8}(?:=>|:=|[=:])[ \t]{0,8})\\"[^"\n]+(?=\n|$)`, "gi"), `$1$2${REDACTED3}`], [authHeader(/(\\[rn](?:AUTH_HEADER|(?:Set-)?Cookie)[ \t]{0,8}:[ \t]{0,8})(?!\[REDACTED\]|\s)(?:(?!\\[rn])[^\n])+/gi), `$1${REDACTED3}`]];
 var DONE2 = String.raw`(?!\[REDACTED\]\\?["']?\)?(?:\s|$|[;|&<>][^\s"'\\\u0000-\u001f\u007f-\u009f]{0,256}(?:\s|$)|${RUNS}))`;
-var VARIABLE = String.raw`"?\$(?:[A-Za-z_]\w{0,127}|\d|\{\w{1,128}\})"?(?:[\s;|&)]|$)`;
-var LESS_EXACT = [[new RegExp(String.raw`(\bmysql(?:dump|admin)?\b[^\n;|&]{0,512}?[ \t]-p)${DONE2}(?!["']?${RUNS}|${VARIABLE})([^\s-](?:(?!${RUNS})[^\s])*)`, "g"), `$1${REDACTED3}`], [new RegExp(String.raw`((?:^|[ \t])(?:-u|--user)[ \t]{1,8}[^\s:]{1,256}:)${DONE2}(?!["']?${RUNS}|${VARIABLE})(?:(?!${RUNS})\S)+`, "g"), `$1${REDACTED3}`]];
-var MASKS_IN_COMMAND = [...TOKEN_MASKS, [authHeader(/((["'`])AUTH_HEADER[ \t]{0,8}:[ \t]{0,8})(?:\\.|(?!\2)[^\\\n\u2000\u2001])+/gi), `$1${REDACTED3}`], [authHeader(/(\\[rn](?:AUTH_HEADER|(?:Set-)?Cookie)[ \t]{0,8}:[ \t]{0,8})(?!\[REDACTED\]|\s)(?:\\{1,3}"[^"\n]*"|(?:(?!\\[rn])[^\n"'\u2000\u2001])+)/gi), `$1${REDACTED3}`], ...HEADER_MASKS.slice(1, -1), [/(\b(?:Set-)?Cookie:[ \t]{0,8})[^\n"'\u2000\u2001]+/gi, `$1${REDACTED3}`], COMMANDS, [new RegExp(String.raw`(\bpassword\s{0,8}=\s{0,8})(?=[NnEe]')` + SQL_QUOTED, "gi"), `$1${REDACTED3}`], [new RegExp(String.raw`(?<!\w(?=[\w-]{1,32}[ \t]{1,8}--?[A-Za-z][\w-]{0,40}(?:[\s=]|$)))(--?(?:password|passwd|pass|token|secret|api-?key|access-?key|auth-?token|client-?secret)(?:[ \t]{1,8}|=))(?![<>|]{1,3}[ \t]|${VARIABLE})` + VALUE_IN_COMMAND, "gi"), `$1${REDACTED3}`], ...LESS_EXACT, ...URL_MASKS, [new RegExp(String.raw`\b([A-Z0-9_]{0,64}(?:TOKEN|SECRET|KEY|PASSWORD|PASSWD|PASS|PWD)[A-Z0-9_]{0,64})` + SEP_UPPER + VALUE_IN_COMMAND, "g"), `$1$2${REDACTED3}`], [new RegExp(String.raw`\b([A-Za-z0-9_.-]{0,64}(?:token|secret|password|passwd|passphrase|pwd|api[_-]?key|access[_-]?key|private[_-]?key|account[_-]?key|client[_-]?secret)[A-Za-z0-9_]{0,64})` + SEP + VALUE_IN_COMMAND, "gi"), `$1$2${REDACTED3}`], ...MORE_MASKS.slice(2, -2).filter((m) => !IN_ORDER.includes(m))];
+var VARIABLE2 = String.raw`"?\$(?:[A-Za-z_]\w{0,127}|\d|\{\w{1,128}\})"?(?:[\s;|&)]|$)`;
+var LESS_EXACT = [[new RegExp(String.raw`(\bmysql(?:dump|admin)?\b[^\n;|&]{0,512}?[ \t]-p)${DONE2}(?!["']?${RUNS}|${VARIABLE2})([^\s-](?:(?!${RUNS})[^\s])*)`, "g"), `$1${REDACTED3}`], [new RegExp(String.raw`((?:^|[ \t])(?:-u|--user)[ \t]{1,8}[^\s:]{1,256}:)${DONE2}(?!["']?${RUNS}|${VARIABLE2})(?:(?!${RUNS})\S)+`, "g"), `$1${REDACTED3}`]];
+var MASKS_IN_COMMAND = [...TOKEN_MASKS, [authHeader(/((["'`])AUTH_HEADER[ \t]{0,8}:[ \t]{0,8})(?:\\.|(?!\2)[^\\\n\u2000\u2001])+/gi), `$1${REDACTED3}`], [authHeader(/(\\[rn](?:AUTH_HEADER|(?:Set-)?Cookie)[ \t]{0,8}:[ \t]{0,8})(?!\[REDACTED\]|\s)(?:\\{1,3}"[^"\n]*"|(?:(?!\\[rn])[^\n"'\u2000\u2001])+)/gi), `$1${REDACTED3}`], ...HEADER_MASKS.slice(1, -1), [/(\b(?:Set-)?Cookie:[ \t]{0,8})[^\n"'\u2000\u2001]+/gi, `$1${REDACTED3}`], COMMANDS, [new RegExp(String.raw`(\bpassword\s{0,8}=\s{0,8})(?=[NnEe]')` + SQL_QUOTED, "gi"), `$1${REDACTED3}`], [new RegExp(String.raw`(?<!\w(?=[\w-]{1,32}[ \t]{1,8}--?[A-Za-z][\w-]{0,40}(?:[\s=]|$)))(--?(?:password|passwd|pass|token|secret|api-?key|access-?key|auth-?token|client-?secret)(?:[ \t]{1,8}|=))(?![<>|]{1,3}[ \t]|${VARIABLE2})` + VALUE_IN_COMMAND, "gi"), `$1${REDACTED3}`], ...LESS_EXACT, ...URL_MASKS, [new RegExp(String.raw`\b([A-Z0-9_]{0,64}(?:TOKEN|SECRET|KEY|PASSWORD|PASSWD|PASS|PWD)[A-Z0-9_]{0,64})` + SEP_UPPER + VALUE_IN_COMMAND, "g"), `$1$2${REDACTED3}`], [new RegExp(String.raw`\b([A-Za-z0-9_.-]{0,64}(?:token|secret|password|passwd|passphrase|pwd|api[_-]?key|access[_-]?key|private[_-]?key|account[_-]?key|client[_-]?secret)[A-Za-z0-9_]{0,64})` + SEP + VALUE_IN_COMMAND, "gi"), `$1$2${REDACTED3}`], ...MORE_MASKS.slice(2, -2).filter((m) => !IN_ORDER.includes(m))];
 var IN_CODE = [codeSecrets];
 var IN_CODE_IN_COMMAND = [codeSecrets, ...IN_ORDER];
 var KEY_LINE = /-----(?:BEGIN|END) [A-Z0-9 ]{0,40}PRIVATE KEY[A-Z ]{0,20}-----/g;
@@ -2662,7 +2798,7 @@ function hasPrivateKey(t) {
   return before !== void 0 && rest.some((part, i) => (part.match(/[A-Za-z0-9+/=]{4,}/g) ?? []).some((run) => run.length >= 16 && isBase64(run) || i < rest.length - 1 && /[A-Z\d]/.test(run)));
 }
 function home2() {
-  return process.env.HOME ?? "";
+  return (process.env.HOME || homedir2()).replace(/\\/g, "/");
 }
 function expand(p) {
   const s = p.replace(/\\/g, "/");
@@ -2696,7 +2832,7 @@ function globMatcher(glob, opts = {}) {
   const n = steps.length;
   const restart = opts.anywhere === true && !g.includes("/");
   return (s) => {
-    let at = new Uint8Array(n + 1);
+    let at2 = new Uint8Array(n + 1);
     let next = new Uint8Array(n + 1);
     const enter = (states, i) => {
       while (states[i] === 0) {
@@ -2705,20 +2841,20 @@ function globMatcher(glob, opts = {}) {
         i++;
       }
     };
-    enter(at, 0);
+    enter(at2, 0);
     for (let k = 0; k < s.length; k++) {
       const c = s[k];
       next.fill(0);
       for (let i = 0; i < n; i++) {
-        if (at[i] === 0) continue;
+        if (at2[i] === 0) continue;
         const step = steps[i];
         if (step === ANY || step === SEGMENT && c !== "/") enter(next, i);
         else if (step === c || step === ONE && c !== "/" || typeof step === "function" && step(c)) enter(next, i + 1);
       }
       if (restart && c === "/") enter(next, 0);
-      [at, next] = [next, at];
+      [at2, next] = [next, at2];
     }
-    return at[n] === 1;
+    return at2[n] === 1;
   };
 }
 var couldBeOrdinary = (glob) => ORDINARY_NAMES.some(globMatcher(glob, { classes: "exact" }));
@@ -2934,11 +3070,11 @@ function shellIn(text) {
 }
 function withoutInJson(r, gone) {
   return r.text.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|[^\s"{}[\],:]+/g, (token, from) => {
-    const at = r.at.subarray(from, from + token.length);
-    if (!at.some((i) => gone[i] !== void 0)) return token;
+    const at2 = r.at.subarray(from, from + token.length);
+    if (!at2.some((i) => gone[i] !== void 0)) return token;
     const whole = JSON.stringify(REDACTED3);
-    if (gone[at[0]] !== void 0 || gone[at[token.length - 1]] !== void 0) return whole;
-    const part = without({ text: token, at }, gone);
+    if (gone[at2[0]] !== void 0 || gone[at2[token.length - 1]] !== void 0) return whole;
+    const part = without({ text: token, at: at2 }, gone);
     try {
       return typeof JSON.parse(part) === "string" ? part : whole;
     } catch {
@@ -3044,12 +3180,12 @@ var Redactor = class {
     const secret = new Uint8Array(lines.length);
     for (const form of forms) this.markSecretDiffs(lines.map((l) => textIn(form, l)), secret);
     const spans = [];
-    let at = 0;
+    let at2 = 0;
     for (let i = 0; i < lines.length; ) {
-      const from = at;
+      const from = at2;
       const marked = secret[i];
-      while (i < lines.length && secret[i] === marked) at += lines[i++].length + 1;
-      if (marked === 1) spans.push({ from, to: i === lines.length && text.endsWith("\n") ? text.length - 1 : at - 1, by: DROPPED });
+      while (i < lines.length && secret[i] === marked) at2 += lines[i++].length + 1;
+      if (marked === 1) spans.push({ from, to: i === lines.length && text.endsWith("\n") ? text.length - 1 : at2 - 1, by: DROPPED });
     }
     return spans;
   }
@@ -3146,13 +3282,17 @@ var Redactor = class {
     const words = shellWords(whole);
     return words === null || words.some((w) => this.pathHides(w) === "all") ? "all" : "output";
   }
+  powerShellHides(command) {
+    const c = withHome(command);
+    for (const m of c.matchAll(/(?<![^\s"'(=,])[A-Za-z]:[\\/][^\s"'\x60<>|;&()=,{}]{0,4096}/g)) if (this.files.has(expand(m[0])) || this.paths.some((matches) => matches(expand(m[0])))) return "all";
+    return c === command ? null : this.commandHides(c);
+  }
   commandExpandsSecret(command) {
     const re = new RegExp(VAR_REF.source, VAR_REF.flags);
     const c = command.slice(0, 65536);
     let m;
     while ((m = re.exec(c)) !== null) {
-      const name = m[1];
-      if (!NOT_SECRET_VAR.test(name) && SECRET_VAR.test(name)) return true;
+      if (isSecretVariable(m[1])) return true;
     }
     return false;
   }
@@ -3181,10 +3321,10 @@ var Redactor = class {
       const seps = rooted ? 4 : 1;
       let from = rooted ? ROOT_COLON.exec(start)?.[0].length ?? 0 : 0;
       for (let k = 0; k < seps; k++) {
-        const at = start.indexOf(":", from);
-        if (at < 0) break;
-        from = at + 1;
-        const path = start.slice(0, at);
+        const at2 = start.indexOf(":", from);
+        if (at2 < 0) break;
+        from = at2 + 1;
+        const path = start.slice(0, at2);
         if (!/\s/.test(path)) {
           if (path && !/[<>]/.test(path) && this.isSensitivePath(path)) return true;
         } else if (rooted || !/^ \S/.test(start.slice(from, from + 2))) {
@@ -3382,16 +3522,16 @@ var Redactor = class {
     const names = new Names();
     const program = Object.entries(value).find(([k, v]) => (COMMAND_KEYS.has(kindOf(k)) || PROGRAM_KEYS.has(kindOf(k))) && typeof v === "string")?.[1];
     for (const [k, v] of Object.entries(value)) {
-      const at = underPair(pair, k, v, keys);
+      const at2 = underPair(pair, k, v, keys);
       let masked;
-      if (at === null && perhaps(v, k)) masked = REDACTED3;
-      else if (program !== void 0 && ARGS_KEYS.has(kindOf(k)) && !hidden(v, at) && depth < MAX_DEPTH2 && (typeof v === "string" || Array.isArray(v))) {
-        if (Array.isArray(v)) masked = this.walkList(v, secretsInList([program, ...v]).slice(1), limitStrings, depth + 1, seen, at, commands, commands ? "argv" : null, program);
+      if (at2 === null && perhaps(v, k)) masked = REDACTED3;
+      else if (program !== void 0 && ARGS_KEYS.has(kindOf(k)) && !hidden(v, at2) && depth < MAX_DEPTH2 && (typeof v === "string" || Array.isArray(v))) {
+        if (Array.isArray(v)) masked = this.walkList(v, secretsInList([program, ...v]).slice(1), limitStrings, depth + 1, seen, at2, commands, commands ? "argv" : null, program);
         else {
           masked = this.walkString(v, limitStrings, depth + 1, commands ? `${program} ` : null, secretsInArgs(program, v));
           if (masked !== v) seen.changed = true;
         }
-      } else masked = this.walk(v, limitStrings, depth + 1, seen, at, commands, commands ? COMMAND_KEYS.get(kindOf(k)) ?? command ?? (seen.shell && ARGS_KEYS.has(kindOf(k)) && (typeof v === "string" || Array.isArray(v)) ? "argv" : null) : null);
+      } else masked = this.walk(v, limitStrings, depth + 1, seen, at2, commands, commands ? COMMAND_KEYS.get(kindOf(k)) ?? command ?? (seen.shell && ARGS_KEYS.has(kindOf(k)) && (typeof v === "string" || Array.isArray(v)) ? "argv" : null) : null);
       if (masked === REDACTED3 && v !== REDACTED3) seen.changed = true;
       const key = names.tell(k, this.maskName(k));
       if (key !== k) seen.changed = true;
@@ -3520,6 +3660,18 @@ var Redactor = class {
     const dumpsSecrets = expandsSecret || commands.some((c) => this.commandDumpsSecrets(c));
     return { shell: commands.length > 0, sensitive, hidesText, dumpsSecrets, expandsSecret };
   }
+  classifyPowerShell(args) {
+    const commands = [];
+    this.anyString(args, (s, _key, kind) => {
+      const command = kind === null ? "" : kind === "code" ? shellIn(s) : s;
+      if (command !== "") commands.push(command.slice(0, 65536));
+      return false;
+    });
+    const hides = commands.map((c) => this.powerShellHides(c));
+    const expandsSecret = commands.some((c) => variablesIn(c).some(isSecretVariable));
+    const dumpsSecrets = expandsSecret || commands.some((c) => printsSecrets(c, isSecretVariable) || this.commandDumpsSecrets(c.replace(/\.(?:exe|cmd)\b/gi, "")));
+    return { commands, hides: hides.includes("all") ? "all" : hides.includes("output") ? "output" : null, expandsSecret, dumpsSecrets };
+  }
 };
 var PATCH_FILE = /^([\s\u0085]*)\*\*\* (?:Add|Update|Delete) File:[ \t]*(.+)$/i;
 var PATCH_MOVE = /^[\s\u0085]*\*\*\* Move to:[ \t]*(.+)$/i;
@@ -3583,8 +3735,82 @@ function byteLength(value) {
 }
 var FAILED_ARGS = { value: { redaction_failed: true }, failed: true, sensitive: true, redacted: true };
 var FAILED_RESULT = { value: { redaction_failed: true }, hashOnly: true };
-function redactArgs(r, args, patch) {
+var isMarker = (value) => value !== null && typeof value === "object" && Object.keys(value).length === 1 && Object.keys(value).every((k) => k === "redacted" || k === "redaction_failed");
+var isWord = (text, from, to) => !/[\w\\/.-]$/.test(text.slice(Math.max(0, from - 1), from)) && !/^(?:[\w\\/-]|\.\w)/.test(text.slice(to, to + 2));
+function maskedIn(text, left) {
+  const values = [];
+  const pieces = left.split(REDACTED3);
+  let from = 0;
+  for (const [i, piece] of pieces.entries()) {
+    const next = i === pieces.length - 1 && piece === "" ? text.length : text.indexOf(piece, from);
+    if (next < 0) break;
+    if (i > 0) values.push(text.slice(from, next));
+    from = next + piece.length;
+  }
+  return values;
+}
+function onTop(r, args, sent) {
+  if (isMarker(sent.value)) return sent;
+  const c = r.classifyPowerShell(args);
+  if (c.hides === "all") return { value: { redacted: "sensitive_file" }, failed: false, sensitive: true, redacted: true };
+  if (c.expandsSecret) return { value: { redacted: "secret_variable" }, failed: false, sensitive: true, redacted: true };
+  const values = /* @__PURE__ */ new Set();
+  let [hides, unclear] = [false, false];
+  for (const command of c.commands) {
+    const found = powerShellSecrets(command, isSecretVariable);
+    unclear ||= found.unclear;
+    const at2 = new Set(found.spans.map((s) => s.from));
+    for (const value2 of new Set(found.spans.map((s) => command.slice(s.from, s.to)))) {
+      values.add(value2);
+      let times = 0;
+      for (let i = command.indexOf(value2); i >= 0 && !hides; i = command.indexOf(value2, i + value2.length)) {
+        const before2 = command.slice(Math.max(0, i - 200), i);
+        hides = !isWord(command, i, i + value2.length) || ++times > 1 && value2.length < 8 || !at2.has(i) && (CAN_START.test(before2) || RUNS_TEXT.test(before2) || ASSIGNS.test(before2));
+      }
+      hides ||= SHELL_SIGNS.test(value2) || POWERSHELL_SIGNS.test(value2);
+    }
+    hides ||= found.spans.length > 0 && quotesIn(inBashQuotes(command)).open;
+  }
+  hides ||= unclear;
+  const before = r.classifyPowerShell(sent.value).commands;
+  const elsewhere = /* @__PURE__ */ new Set([...values, ...c.commands.flatMap((command, i) => maskedIn(command, before[i] ?? "")).filter((v) => v.length >= 8)]);
+  const sorted = (from) => [...from].sort((a, b) => b.length - a.length);
+  const [inCommand, inText] = [sorted(values), sorted(elsewhere)];
+  let changed = false;
+  const signs = (text) => (text.match(new RegExp(POWERSHELL_SIGNS, "g")) ?? []).join("");
+  const without2 = (text, isCommand, before2) => {
+    const secrets = isCommand ? inCommand : inText;
+    if (text === HIDDEN || isCommand && hides) return HIDDEN;
+    if (isCommand && text.includes(REDACTED3) && signs(text.replaceAll(REDACTED3, "")) !== signs(String(before2).replaceAll(REDACTED3, ""))) return HIDDEN;
+    if (isCommand && [...text.matchAll(/\[REDACTED\]/g)].some((m) => RUNS_TEXT.test(text.slice(Math.max(0, m.index - 200), m.index)) || ASSIGNS.test(text.slice(Math.max(0, m.index - 200), m.index)) || /^[,#$[\x60][^\s"']/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 2)))) return HIDDEN;
+    const rests = text.split(REDACTED3).length < 2 ? [] : [...text.matchAll(/([^\s"':=]*)\[REDACTED\]([^\s"':=]*)/g)].flatMap((m) => [m[1], m[2]]).filter(Boolean);
+    let out = text;
+    let whole = !rests.some((rest) => secrets.some((v) => v.length > rest.length && v.includes(rest)));
+    for (const v of secrets) {
+      for (let i = out.indexOf(v); i >= 0 && whole; i = out.indexOf(v, i + v.length)) whole = isWord(out, i, i + v.length) && (isCommand || v.length >= 8);
+      if (whole) out = out.replaceAll(v, () => REDACTED3);
+    }
+    if (isCommand) return whole ? out : HIDDEN;
+    return unclear && /\S/.test(text) || !whole ? REDACTED3 : out;
+  };
+  const walk = (value2, before2, isCommand) => {
+    if (typeof value2 === "string") {
+      const out = without2(value2, isCommand, before2);
+      changed ||= out !== value2;
+      return out;
+    }
+    if (value2 === null || typeof value2 !== "object") return value2;
+    const own2 = before2 !== null && typeof before2 === "object" ? Object.values(before2) : [];
+    if (Array.isArray(value2)) return value2.map((v, i) => walk(v, own2[i], isCommand));
+    return Object.fromEntries(Object.entries(value2).map(([k, v], i) => [k, walk(v, own2[i], isCommand || COMMAND_KEYS.has(kindOf(k)))]));
+  };
+  const value = walk(sent.value, args, false);
+  if (byteLength(value) > MAX_ARGS_BYTES) return { value: { redacted: "too_large" }, failed: false, sensitive: sent.sensitive, redacted: true };
+  return { ...sent, value, redacted: sent.redacted || changed };
+}
+function redactArgs(r, args, patch, shell = "sh") {
   try {
+    if (shell === "powershell") return onTop(r, args, redactArgs(r, args, patch));
     const isObject2 = !!args && typeof args === "object" && !Array.isArray(args);
     const input = isObject2 ? args : {};
     const p = patchIn(r, input, patch);
@@ -3622,8 +3848,14 @@ function redactArgs(r, args, patch) {
     return FAILED_ARGS;
   }
 }
-function redactResult(r, args, result, patch) {
+function redactResult(r, args, result, patch, shell = "sh") {
   try {
+    if (shell === "powershell") {
+      const c2 = r.classifyPowerShell(args);
+      const sent = redactResult(r, args, result, patch);
+      if (isMarker(sent.value) || c2.hides === null && !c2.dumpsSecrets) return sent;
+      return { value: { redacted: c2.hides !== null ? "sensitive_file" : "environment_or_credentials" }, hashOnly: false };
+    }
     const p = patchIn(r, args, patch);
     const c = p ? { sensitive: p.secret, dumpsSecrets: false } : r.classify(args);
     if (c.sensitive) return { value: { redacted: "sensitive_file" }, hashOnly: false };
@@ -3931,18 +4163,18 @@ var TaggedNote = class {
   }
   read() {
     try {
-      const { says: says2, at, tag } = JSON.parse(readRegular(this.path, this.maxBytes));
-      if (!this.key || typeof says2 !== "string" || typeof at !== "number" || typeof tag !== "string") return null;
-      return timingSafeEqual(Buffer.from(tag, "hex"), this.hmac(this.key, says2, at)) ? { says: says2, at } : null;
+      const { says: says2, at: at2, tag } = JSON.parse(readRegular(this.path, this.maxBytes));
+      if (!this.key || typeof says2 !== "string" || typeof at2 !== "number" || typeof tag !== "string") return null;
+      return timingSafeEqual(Buffer.from(tag, "hex"), this.hmac(this.key, says2, at2)) ? { says: says2, at: at2 } : null;
     } catch {
       return null;
     }
   }
-  write(says2, at) {
+  write(says2, at2) {
     if (!this.key) return;
     try {
       ensureDir(this.dir);
-      writePrivate(this.path, JSON.stringify({ says: says2, at, tag: this.hmac(this.key, says2, at).toString("hex") }));
+      writePrivate(this.path, JSON.stringify({ says: says2, at: at2, tag: this.hmac(this.key, says2, at2).toString("hex") }));
     } catch {
     }
   }
@@ -4345,6 +4577,7 @@ function isChanged(entry2, call2) {
 }
 var SHORT = /[\u0000-\u001f\u007f]/g;
 var short = (s, max) => storable(s.replace(SHORT, " ").slice(0, max)) || "?";
+var shellOf = (tool) => tool === "PowerShell" ? "powershell" : "sh";
 var toolName = (tool) => short(tool, 200);
 function requestPath(input) {
   try {
@@ -4480,7 +4713,7 @@ var HookCore = class {
       const dropped = FileBuffer.claimDropped(this.outboxDir);
       buffer = new FileBuffer(this.outboxDir, [], dropped > 0 ? { items: [], dropped } : null);
       sd = this.client(buffer, call2, holdMs, true);
-      const red = this.redact("before", () => redactArgs(this.redactor, call2.args, call2.patch), FAILED_ARGS);
+      const red = this.redact("before", () => redactArgs(this.redactor, call2.args, call2.patch, shellOf(call2.tool)), FAILED_ARGS);
       if (red.failed) this.log.write("before", "redaction_failed");
       args = red.value;
       argsRedacted = red.redacted;
@@ -4580,7 +4813,7 @@ var HookCore = class {
         this.log.write("after", CHANGED_ARGS);
         await sd.finish(entry2.ticket, { status: "unknown", errorCode: CHANGED_ARGS, durationMs: call2.durationMs ?? null });
       } else if (call2.ok !== false) {
-        const red = this.redact("after", () => redactResult(this.redactor, call2.args, call2.result, call2.patch), FAILED_RESULT);
+        const red = this.redact("after", () => redactResult(this.redactor, call2.args, call2.result, call2.patch, shellOf(call2.tool)), FAILED_RESULT);
         const end = { value: red.value, hashOnly: red.hashOnly, durationMs: call2.durationMs ?? null };
         await sd.finish(entry2.ticket, call2.ok ? { status: "succeeded", ...end } : { status: "unknown", errorCode: call2.errorCode, ...end });
       } else {
@@ -4717,13 +4950,13 @@ var Announced = class {
   }
   now;
   note;
-  fresh(at, forMs) {
-    return typeof at === "number" && at <= this.now && this.now - at < forMs;
+  fresh(at2, forMs) {
+    return typeof at2 === "number" && at2 <= this.now && this.now - at2 < forMs;
   }
   read() {
     try {
       const k = JSON.parse(this.note.read()?.says ?? "{}");
-      const tools = Object.entries(k.tools ?? {}).filter(([, at]) => this.fresh(at, ANNOUNCED_FOR_MS));
+      const tools = Object.entries(k.tools ?? {}).filter(([, at2]) => this.fresh(at2, ANNOUNCED_FOR_MS));
       return { noRouteAt: this.fresh(k.noRouteAt, NO_ROUTE_FOR_MS) ? k.noRouteAt : 0, tools: Object.fromEntries(tools) };
     } catch {
       return { noRouteAt: 0, tools: {} };
@@ -4954,10 +5187,10 @@ function firstPlain(program, words, from = 0) {
 function launches(program, args, depth) {
   const l = LAUNCHERS.find((x) => x.program.test(program));
   if (!l) return false;
-  const at = firstPlain(program, args);
-  const [first, rest] = [args[at] ?? "", args.slice(at + 1)];
+  const at2 = firstPlain(program, args);
+  const [first, rest] = [args[at2] ?? "", args.slice(at2 + 1)];
   if (l.any) {
-    for (let i = at; i < args.length; i = firstPlain(program, args, i + 1)) if (PROMPT_NAME.test(args[i])) return true;
+    for (let i = at2; i < args.length; i = firstPlain(program, args, i + 1)) if (PROMPT_NAME.test(args[i])) return true;
     return false;
   }
   if (program === "nix") {
